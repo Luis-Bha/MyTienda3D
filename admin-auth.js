@@ -447,110 +447,120 @@ async function comprobarSesionExistente() {
 // LOGIN
 // =====================================================
 
-const formulario =
+const formularioAuth =
     document.querySelector(
         "#admin-auth-form"
     );
 
-const boton =
+const botonAuth =
     document.querySelector(
         "#admin-auth-submit"
     );
 
 
-formulario.addEventListener(
-    "submit",
-    async event => {
+if (!formularioAuth) {
 
-        event.preventDefault();
+    console.error(
+        "No se encontró el formulario de autenticación del administrador."
+    );
 
-        ocultarErrorAuth();
+} else {
 
-        const email =
-            document.querySelector(
-                "#admin-auth-email"
-            )
-            .value
-            .trim();
+    formularioAuth.addEventListener(
+        "submit",
+        async event => {
 
-        const password =
-            document.querySelector(
-                "#admin-auth-password"
-            )
-            .value;
+            event.preventDefault();
 
-        boton.disabled =
-            true;
+            ocultarErrorAuth();
 
-        boton.textContent =
-            "Comprobando...";
+            const email =
+                document.querySelector(
+                    "#admin-auth-email"
+                )
+                .value
+                .trim();
 
-        try {
+            const password =
+                document.querySelector(
+                    "#admin-auth-password"
+                )
+                .value;
 
-            const {
-                error
-            } =
-                await supabaseClient
-                    .auth
-                    .signInWithPassword({
+            botonAuth.disabled =
+                true;
 
-                        email,
+            botonAuth.textContent =
+                "Comprobando...";
 
-                        password
+            try {
 
-                    });
+                const {
+                    error
+                } =
+                    await supabaseClient
+                        .auth
+                        .signInWithPassword({
 
-            if (
+                            email,
+
+                            password
+
+                        });
+
+                if (
+                    error
+                ) {
+
+                    throw error;
+
+                }
+
+                const esAdmin =
+                    await comprobarAdmin();
+
+                if (
+                    !esAdmin
+                ) {
+
+                    await supabaseClient
+                        .auth
+                        .signOut();
+
+                    throw new Error(
+                        "Esta cuenta no tiene permisos de administrador."
+                    );
+
+                }
+
+                cargarPanelAdmin();
+
+            } catch (
                 error
             ) {
 
-                throw error;
-
-            }
-
-            const esAdmin =
-                await comprobarAdmin();
-
-            if (
-                !esAdmin
-            ) {
-
-                await supabaseClient
-                    .auth
-                    .signOut();
-
-                throw new Error(
-                    "Esta cuenta no tiene permisos de administrador."
+                console.error(
+                    "Error iniciando sesión:",
+                    error
                 );
 
+                mostrarErrorAuth(
+                    error.message ||
+                    "No se pudo iniciar sesión."
+                );
+
+                botonAuth.disabled =
+                    false;
+
+                botonAuth.textContent =
+                    "Entrar al panel";
+
             }
 
-            cargarPanelAdmin();
-
-        } catch (
-            error
-        ) {
-
-            console.error(
-                "Error iniciando sesión:",
-                error
-            );
-
-            mostrarErrorAuth(
-                error.message ||
-                "No se pudo iniciar sesión."
-            );
-
-            boton.disabled =
-                false;
-
-            boton.textContent =
-                "Entrar al panel";
-
         }
+    );
 
-    }
-);
+}
 
 
 // =====================================================
