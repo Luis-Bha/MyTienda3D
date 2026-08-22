@@ -71,7 +71,7 @@ const editor =
         "#editor"
     );
 
-const formulario =
+const formularioModelo =
     document.querySelector(
         "#formulario-modelo"
     );
@@ -1609,7 +1609,7 @@ if (botonModeloPersonalizable) {
 
 function limpiarFormulario() {
 
-    formulario.reset();
+    formularioModelo.reset();
 
     productoEditando =
         null;
@@ -2224,7 +2224,7 @@ document
 // PRODUCTO — GUARDAR
 // =====================================================
 
-formulario.addEventListener(
+formularioModelo.addEventListener(
     "submit",
     async event => {
 
