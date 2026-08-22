@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>MiTienda3D</title>
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     NAVBAR
+===================================================== -->
+
+<header class="navbar">
+
+    <div class="logo">
+        MiTienda<span>3D</span>
+    </div>
+
+
+    <nav>
+
+        <a href="#inicio">
+            Inicio
+        </a>
+
+        <a href="#modelos">
+            Modelos
+        </a>
+
+        <a href="#personalizado">
+            Personalizado
+        </a>
+
+        <a href="#servicio-cliente">
+            Ayuda
+        </a>
+
+    </nav>
+
+</header>
+
+
+
+<!-- =====================================================
+     HERO
+===================================================== -->
+
+<section
+    id="inicio"
+    class="hero"
+>
+
+    <div class="hero-text">
+
+        <p class="etiqueta">
+            IMPRESIÓN 3D
+        </p>
+
+
+        <h1>
+
+            Crea algo que
+
+            <span>
+                puedas tocar.
+            </span>
+
+        </h1>
+
+
+        <p>
+
+            Modelos impresos en 3D,
+            piezas únicas y diseños
+            hechos para ti.
+
+        </p>
+
+
+        <div class="hero-buttons">
+
+            <a
+                href="#modelos"
+                class="boton principal"
+            >
+                Ver modelos
+            </a>
+
+
+            <a
+                href="#personalizado"
+                class="boton secundario"
+            >
+                Imprime tu modelo
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<!-- =====================================================
+     MODELOS
+===================================================== -->
+
+<section
+    id="modelos"
+    class="modelos"
+>
+
+    <div class="titulo-seccion">
+
+        <p>
+            COLECCIÓN
+        </p>
+
+
+        <h2>
+            Modelos disponibles
+        </h2>
+
+
+        <span>
+            Elige un modelo y conoce sus especificaciones.
+        </span>
+
+    </div>
+
+
+
+    <!-- FILTRO DE CATEGORÍAS -->
+
+    <div
+        id="filtro-categorias"
+        class="filtro-categorias"
+    ></div>
+
+
+
+    <div
+        class="productos"
+    ></div>
+
+</section>
+
+
+
+<!-- =====================================================
+     DETALLE DEL PRODUCTO
+===================================================== -->
+
+<section
+    id="detalle-producto"
+    class="detalle-producto"
+>
+
+    <button
+        id="volver-modelos"
+        class="volver"
+        type="button"
+    >
+        ← Volver a modelos
+    </button>
+
+
+    <div class="detalle-contenido">
+
+
+        <!-- GALERÍA -->
+
+        <div>
+
+            <div
+                id="detalle-imagen"
+                class="detalle-imagen"
+            >
+
+                <div id="detalle-modelo">
+                    📦
+                </div>
+
+            </div>
+
+
+            <div
+                id="detalle-miniaturas"
+                class="miniaturas"
+            ></div>
+
+        </div>
+
+
+
+        <!-- INFORMACIÓN -->
+
+        <div class="detalle-informacion">
+
+            <p class="etiqueta">
+                MODELO
+            </p>
+
+
+            <h2 id="detalle-nombre">
+                Producto
+            </h2>
+
+
+            <div
+                id="detalle-personalizable"
+                class="personalizable-badge-detalle oculto"
+            >
+                ✦ Modelo Personalizable
+            </div>
+
+
+            <div
+                id="detalle-categoria"
+                class="detalle-categoria"
+            ></div>
+
+
+            <p
+                id="detalle-descripcion"
+                class="detalle-descripcion"
+            >
+                Descripción
+            </p>
+
+
+
+            <!-- TAMAÑO -->
+
+            <div class="opcion">
+
+                <h3>
+                    Tamaño
+                </h3>
+
+
+                <div
+                    id="detalle-tamanos"
+                    class="tamanos"
+                ></div>
+
+            </div>
+
+
+
+            <!-- DATOS -->
+
+            <div class="detalle-datos">
+
+
+                <div class="dato">
+
+                    <span>
+                        Precio unitario
+                    </span>
+
+                    <strong id="detalle-precio">
+                        $0 MXN
+                    </strong>
+
+                </div>
+
+
+                <div class="dato">
+
+                    <span>
+                        Medidas
+                    </span>
+
+                    <strong id="detalle-medidas">
+                        -
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- COLORES -->
+
+            <div class="opcion">
+
+                <h3>
+                    Color
+                </h3>
+
+
+                <div
+                    id="detalle-color-nombre"
+                    class="color-seleccionado-nombre"
+                >
+                    -
+                </div>
+
+
+                <div
+                    id="detalle-colores"
+                    class="colores"
+                ></div>
+
+            </div>
+
+
+
+            <!-- CANTIDAD -->
+
+            <div class="cantidad-seccion">
+
+                <h3>
+                    Cantidad
+                </h3>
+
+
+                <div class="cantidad-control">
+
+                    <button
+                        id="cantidad-menos"
+                        type="button"
+                    >
+                        −
+                    </button>
+
+
+                    <span id="cantidad">
+                        1
+                    </span>
+
+
+                    <button
+                        id="cantidad-mas"
+                        type="button"
+                    >
+                        +
+                    </button>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- SUBTOTAL -->
+
+            <div class="precio-final">
+
+                <span>
+                    Subtotal
+                </span>
+
+
+                <strong id="detalle-subtotal">
+                    $0 MXN
+                </strong>
+
+            </div>
+
+
+
+            <button
+                class="comprar"
+                id="boton-comprar"
+                type="button"
+            >
+                Preguntar disponibilidad
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<!-- =====================================================
+     PERSONALIZADO
+===================================================== -->
+
+<section
+    id="personalizado"
+    class="personalizado"
+>
+
+    <div>
+
+        <p class="etiqueta">
+            IMPRESIÓN BAJO PEDIDO
+        </p>
+
+
+        <h2>
+            ¿Tienes tu propio modelo?
+        </h2>
+
+
+        <p>
+
+            Puedes encontrar un modelo
+            o enviarnos tu propio archivo
+            para que nosotros lo imprimamos.
+
+        </p>
+
+
+        <div class="hero-buttons personalizado-botones">
+
+            <button
+                class="boton personalizado-boton"
+                id="buscar-modelo"
+                type="button"
+            >
+                Buscar un modelo
+            </button>
+
+
+            <button
+                class="boton personalizado-boton"
+                id="subir-modelo"
+                type="button"
+            >
+                Subir mi modelo
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<!-- =====================================================
+     SERVICIO AL CLIENTE
+===================================================== -->
+
+<section
+    id="servicio-cliente"
+    class="servicio-cliente"
+>
+
+    <div>
+
+        <p class="etiqueta">
+            SERVICIO AL CLIENTE
+        </p>
+
+
+        <h2>
+            ¿Necesitas ayuda?
+        </h2>
+
+
+        <p>
+            Escríbenos por WhatsApp y con gusto te ayudamos
+            con tu pedido, una cotización o cualquier duda.
+        </p>
+
+
+        <p class="servicio-telefono">
+            📱 81 3091 1814
+        </p>
+
+
+        <a
+            href="https://wa.me/528130911814?text=Hola%2C%20necesito%20ayuda%20con%20MiTienda3D."
+            class="boton principal"
+            target="_blank"
+            rel="noopener noreferrer"
+        >
+            Contactar por WhatsApp
+        </a>
+
+    </div>
+
+</section>
+
+
+
+<!-- =====================================================
+     FOOTER
+===================================================== -->
+
+<footer>
+
+    <div class="logo">
+        MiTienda<span>3D</span>
+    </div>
+
+
+    <p>
+        Impresión 3D · México
+    </p>
+
+
+    <p class="copyright">
+        © 2026 MiTienda3D
+    </p>
+
+</footer>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="supabaseClient.js"></script>
+
+<script src="script.js"></script>
+
+</body>
+
+</html>

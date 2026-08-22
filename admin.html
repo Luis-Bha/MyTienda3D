@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Administrador · MiTienda3D</title>
+
+    <link
+        rel="stylesheet"
+        href="admin.css"
+    >
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     NAVBAR
+===================================================== -->
+
+<header class="admin-navbar">
+
+    <div class="logo">
+
+        MiTienda<span>3D</span>
+
+    </div>
+
+
+    <span class="admin-label">
+
+        Panel de administrador
+
+    </span>
+
+
+    <div class="admin-tools">
+
+        <button
+            id="abrir-config-admin"
+            type="button"
+            class="admin-tool"
+            title="Configuración"
+        >
+
+            ⚙️
+
+            <span>
+                Configuración
+            </span>
+
+        </button>
+
+
+        <a
+            href="index.html"
+            class="volver-tienda"
+        >
+
+            ← Ver tienda
+
+        </a>
+
+    </div>
+
+</header>
+
+
+<!-- =====================================================
+     ADMINISTRADOR
+===================================================== -->
+
+<main class="admin-layout">
+
+
+    <!-- =================================================
+         PANEL LATERAL
+    ================================================== -->
+
+    <aside class="admin-sidebar">
+
+        <div class="admin-sidebar-header">
+
+            <span class="admin-sidebar-etiqueta">
+                ADMINISTRACIÓN
+            </span>
+
+            <h2>
+                MiTienda3D
+            </h2>
+
+        </div>
+
+
+        <nav class="admin-sidebar-nav">
+
+
+            <button
+                type="button"
+                class="admin-sidebar-item activo"
+                data-admin-panel="productos"
+            >
+
+                <span class="admin-sidebar-icono">
+                    🛍️
+                </span>
+
+                <span>
+                    Mis productos
+                </span>
+
+            </button>
+
+
+            <button
+                type="button"
+                class="admin-sidebar-item"
+                data-admin-panel="categorias"
+            >
+
+                <span class="admin-sidebar-icono">
+                    🗂️
+                </span>
+
+                <span>
+                    Categorías
+                </span>
+
+            </button>
+
+
+            <button
+                type="button"
+                class="admin-sidebar-item"
+                data-admin-panel="colores"
+            >
+
+                <span class="admin-sidebar-icono">
+                    🎨
+                </span>
+
+                <span>
+                    Colores disponibles
+                </span>
+
+            </button>
+
+
+            <button
+                type="button"
+                class="admin-sidebar-item"
+                data-admin-panel="valores"
+            >
+
+                <span class="admin-sidebar-icono">
+                    ⚙️
+                </span>
+
+                <span>
+                    Valores de tienda
+                </span>
+
+            </button>
+
+        </nav>
+
+
+        <div class="admin-sidebar-footer">
+
+            <a
+                href="index.html"
+                class="admin-sidebar-tienda"
+            >
+
+                ← Ver tienda
+
+            </a>
+
+        </div>
+
+    </aside>
+
+
+
+    <!-- =================================================
+         CONTENIDO
+    ================================================== -->
+
+    <div class="admin-content">
+
+
+        <!-- =============================================
+             ENCABEZADO
+        ============================================== -->
+
+        <header class="admin-header">
+
+            <div>
+
+                <p class="etiqueta">
+                    PANEL DE CONTROL
+                </p>
+
+                <h1 id="admin-panel-titulo">
+                    Mis productos
+                </h1>
+
+                <p id="admin-panel-descripcion">
+                    Crea, modifica y administra tus modelos.
+                </p>
+
+            </div>
+
+        </header>
+
+
+
+        <!-- =============================================
+             PANEL PRODUCTOS
+        ============================================== -->
+
+        <section
+            id="panel-productos"
+            class="admin-panel activo"
+        >
+
+            <div class="seccion">
+
+                <div class="seccion-titulo">
+
+                    <div>
+
+                        <p class="etiqueta">
+                            PRODUCTOS
+                        </p>
+
+                        <h2>
+                            Mis modelos
+                        </h2>
+
+                        <p class="ayuda">
+                            Crea, modifica y administra los modelos
+                            disponibles en tu tienda.
+                        </p>
+
+                    </div>
+
+
+                    <button
+                        id="nuevo-modelo"
+                        type="button"
+                        class="boton-principal"
+                    >
+
+                        + Nuevo modelo
+
+                    </button>
+
+                </div>
+
+
+                <div
+                    id="lista-modelos"
+                    class="lista-modelos"
+                ></div>
+
+            </div>
+
+
+
+            <!-- =========================================
+                 EDITOR
+            ========================================== -->
+
+            <section
+                id="editor"
+                class="editor oculto"
+            >
+
+                <div class="editor-header">
+
+                    <div>
+
+                        <p class="etiqueta">
+                            EDITOR
+                        </p>
+
+                        <h2 id="titulo-editor">
+                            Nuevo modelo
+                        </h2>
+
+                    </div>
+
+
+                    <button
+                        id="cerrar-editor"
+                        type="button"
+                        class="boton-cerrar"
+                    >
+                        ×
+                    </button>
+
+                </div>
+
+
+                <form id="formulario-modelo">
+
+
+                    <!-- INFORMACIÓN -->
+
+                    <div class="seccion">
+
+                        <h3>
+                            Información básica
+                        </h3>
+
+
+                        <div class="grid-2">
+
+                            <div class="campo">
+
+                                <label>
+                                    Nombre
+                                </label>
+
+                                <input
+                                    id="nombre"
+                                    type="text"
+                                    placeholder="Ej. Dragón articulado"
+                                    required
+                                >
+
+                            </div>
+
+
+                            <div class="campo">
+
+                                <label>
+                                    Emoji provisional
+                                </label>
+
+                                <input
+                                    id="emoji"
+                                    type="text"
+                                    placeholder="🐉"
+                                    maxlength="4"
+                                >
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="campo">
+
+                            <label>
+                                Descripción
+                            </label>
+
+                            <textarea
+                                id="descripcion"
+                                placeholder="Descripción del modelo..."
+                                required
+                            ></textarea>
+
+                            <div class="personalizable-control">
+
+                            <div class="campo categoria-producto-campo">
+
+    <label for="categoria-producto">
+        Categoría
+    </label>
+
+
+    <select
+        id="categoria-producto"
+    >
+
+        <option value="">
+            Sin categoría
+        </option>
+
+    </select>
+
+
+    <small>
+        Selecciona la categoría a la que pertenece este producto.
+    </small>
+
+</div>
+
+    <button
+        id="modelo-personalizable"
+        type="button"
+        class="boton-personalizable"
+        aria-pressed="false"
+    >
+
+        <span class="personalizable-icono">
+            ✦
+        </span>
+
+        <span>
+            Modelo Personalizable
+        </span>
+
+    </button>
+
+    <small>
+        Indica que el cliente puede solicitar modificaciones
+        o personalizaciones de este modelo.
+    </small>
+
+</div>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- MEDIDAS -->
+
+                    <div class="seccion">
+
+                        <h3>
+                            Medidas
+                        </h3>
+
+                        <p class="ayuda">
+                            Introduce las medidas del modelo mediano.
+                        </p>
+
+
+                        <div class="grid-3">
+
+
+                            <div class="campo">
+
+                                <label>
+                                    X / Largo
+                                </label>
+
+                                <div class="numero-control">
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="medida-x"
+                                        data-step="-10"
+                                    >
+                                        &lt;&lt;
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="medida-x"
+                                        data-step="-1"
+                                    >
+                                        &lt;
+                                    </button>
+
+                                    <input
+                                        id="medida-x"
+                                        type="number"
+                                        min="0"
+                                        step="0.1"
+                                        required
+                                    >
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="medida-x"
+                                        data-step="1"
+                                    >
+                                        &gt;
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="medida-x"
+                                        data-step="10"
+                                    >
+                                        &gt;&gt;
+                                    </button>
+
+                                </div>
+
+                                <small>
+                                    cm
+                                </small>
+
+                            </div>
+
+
+                            <div class="campo">
+
+                                <label>
+                                    Y / Ancho
+                                </label>
+
+                                <div class="numero-control">
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="medida-y"
+                                        data-step="-10"
+                                    >
+                                        &lt;&lt;
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="medida-y"
+                                        data-step="-1"
+                                    >
+                                        &lt;
+                                    </button>
+
+                                    <input
+                                        id="medida-y"
+                                        type="number"
+                                        min="0"
+                                        step="0.1"
+                                        required
+                                    >
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="medida-y"
+                                        data-step="1"
+                                    >
+                                        &gt;
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="medida-y"
+                                        data-step="10"
+                                    >
+                                        &gt;&gt;
+                                    </button>
+
+                                </div>
+
+                                <small>
+                                    cm
+                                </small>
+
+                            </div>
+
+
+                            <div class="campo">
+
+                                <label>
+                                    Z / Alto
+                                </label>
+
+                                <div class="numero-control">
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="medida-z"
+                                        data-step="-10"
+                                    >
+                                        &lt;&lt;
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="medida-z"
+                                        data-step="-1"
+                                    >
+                                        &lt;
+                                    </button>
+
+                                    <input
+                                        id="medida-z"
+                                        type="number"
+                                        min="0"
+                                        step="0.1"
+                                        required
+                                    >
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="medida-z"
+                                        data-step="1"
+                                    >
+                                        &gt;
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="medida-z"
+                                        data-step="10"
+                                    >
+                                        &gt;&gt;
+                                    </button>
+
+                                </div>
+
+                                <small>
+                                    cm
+                                </small>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="tamano-preview">
+
+                            <div>
+
+                                <strong>
+                                    Pequeño · 50%
+                                </strong>
+
+                                <span id="medidas-50">
+                                    -
+                                </span>
+
+                            </div>
+
+
+                            <div>
+
+                                <strong>
+                                    Mediano · 100%
+                                </strong>
+
+                                <span id="medidas-100">
+                                    -
+                                </span>
+
+                            </div>
+
+
+                            <div>
+
+                                <strong>
+                                    Grande · 150%
+                                </strong>
+
+                                <span id="medidas-150">
+                                    -
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <div
+                            id="advertencia-tamano"
+                            class="advertencia-contenedor"
+                        ></div>
+
+                    </div>
+
+
+
+                    <!-- PESOS Y PRECIOS -->
+
+                    <div class="seccion">
+
+                        <h3>
+                            Pesos y precios
+                        </h3>
+
+                        <p class="ayuda">
+                            El peso y precio se introducen manualmente.
+                        </p>
+
+
+                        <div class="tabla-tamanos">
+
+
+                            <!-- PEQUEÑO -->
+
+                            <div class="tamano-card">
+
+                                <div class="tamano-titulo">
+
+                                    <strong>
+                                        Pequeño
+                                    </strong>
+
+                                    <span>
+                                        50%
+                                    </span>
+
+                                </div>
+
+
+                                <label>
+                                    Peso
+                                </label>
+
+                                <div class="numero-control">
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="peso-50"
+                                        data-step="-10"
+                                    >&lt;&lt;</button>
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="peso-50"
+                                        data-step="-1"
+                                    >&lt;</button>
+
+                                    <input
+                                        id="peso-50"
+                                        type="number"
+                                        min="0"
+                                        step="0.1"
+                                    >
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="peso-50"
+                                        data-step="1"
+                                    >&gt;</button>
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="peso-50"
+                                        data-step="10"
+                                    >&gt;&gt;</button>
+
+                                </div>
+
+                                <small>
+                                    gramos
+                                </small>
+
+
+                                <label>
+                                    Precio
+                                </label>
+
+                                <div class="numero-control">
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="precio-50"
+                                        data-step="-10"
+                                    >&lt;&lt;</button>
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="precio-50"
+                                        data-step="-1"
+                                    >&lt;</button>
+
+                                    <input
+                                        id="precio-50"
+                                        type="number"
+                                        min="0"
+                                        step="1"
+                                    >
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="precio-50"
+                                        data-step="1"
+                                    >&gt;</button>
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="precio-50"
+                                        data-step="10"
+                                    >&gt;&gt;</button>
+
+                                </div>
+
+                                <small>
+                                    MXN
+                                </small>
+
+                            </div>
+
+
+
+                            <!-- MEDIANO -->
+
+                            <div class="tamano-card seleccionado">
+
+                                <div class="tamano-titulo">
+
+                                    <strong>
+                                        Mediano
+                                    </strong>
+
+                                    <span>
+                                        100%
+                                    </span>
+
+                                </div>
+
+
+                                <label>
+                                    Peso
+                                </label>
+
+                                <div class="numero-control">
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="peso-100"
+                                        data-step="-10"
+                                    >&lt;&lt;</button>
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="peso-100"
+                                        data-step="-1"
+                                    >&lt;</button>
+
+                                    <input
+                                        id="peso-100"
+                                        type="number"
+                                        min="0"
+                                        step="0.1"
+                                    >
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="peso-100"
+                                        data-step="1"
+                                    >&gt;</button>
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="peso-100"
+                                        data-step="10"
+                                    >&gt;&gt;</button>
+
+                                </div>
+
+                                <small>
+                                    gramos
+                                </small>
+
+
+                                <label>
+                                    Precio
+                                </label>
+
+                                <div class="numero-control">
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="precio-100"
+                                        data-step="-10"
+                                    >&lt;&lt;</button>
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="precio-100"
+                                        data-step="-1"
+                                    >&lt;</button>
+
+                                    <input
+                                        id="precio-100"
+                                        type="number"
+                                        min="0"
+                                        step="1"
+                                    >
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="precio-100"
+                                        data-step="1"
+                                    >&gt;</button>
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="precio-100"
+                                        data-step="10"
+                                    >&gt;&gt;</button>
+
+                                </div>
+
+                                <small>
+                                    MXN
+                                </small>
+
+                            </div>
+
+
+
+                            <!-- GRANDE -->
+
+                            <div class="tamano-card">
+
+                                <div class="tamano-titulo">
+
+                                    <strong>
+                                        Grande
+                                    </strong>
+
+                                    <span>
+                                        150%
+                                    </span>
+
+                                </div>
+
+
+                                <label>
+                                    Peso
+                                </label>
+
+                                <div class="numero-control">
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="peso-150"
+                                        data-step="-10"
+                                    >&lt;&lt;</button>
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="peso-150"
+                                        data-step="-1"
+                                    >&lt;</button>
+
+                                    <input
+                                        id="peso-150"
+                                        type="number"
+                                        min="0"
+                                        step="0.1"
+                                    >
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="peso-150"
+                                        data-step="1"
+                                    >&gt;</button>
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="peso-150"
+                                        data-step="10"
+                                    >&gt;&gt;</button>
+
+                                </div>
+
+                                <small>
+                                    gramos
+                                </small>
+
+
+                                <label>
+                                    Precio
+                                </label>
+
+                                <div class="numero-control">
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="precio-150"
+                                        data-step="-10"
+                                    >&lt;&lt;</button>
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="precio-150"
+                                        data-step="-1"
+                                    >&lt;</button>
+
+                                    <input
+                                        id="precio-150"
+                                        type="number"
+                                        min="0"
+                                        step="1"
+                                    >
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="precio-150"
+                                        data-step="1"
+                                    >&gt;</button>
+
+                                    <button
+                                        type="button"
+                                        class="numero-btn"
+                                        data-target="precio-150"
+                                        data-step="10"
+                                    >&gt;&gt;</button>
+
+                                </div>
+
+                                <small>
+                                    MXN
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- IMÁGENES -->
+
+                    <div class="seccion">
+
+                        <h3>
+                            Imágenes del modelo
+                        </h3>
+
+                        <p class="ayuda">
+                            Puedes añadir varias imágenes.
+                        </p>
+
+
+                        <div class="imagen-url">
+
+                            <input
+                                id="imagen-url"
+                                type="url"
+                                placeholder="https://ejemplo.com/modelo.jpg"
+                            >
+
+
+                            <button
+                                id="agregar-url"
+                                type="button"
+                                class="boton-secundario"
+                            >
+                                + Añadir URL
+                            </button>
+
+                        </div>
+
+
+                        <div class="archivo-container">
+
+                            <label class="archivo-boton">
+
+                                📁 Seleccionar imágenes
+
+                                <input
+                                    id="imagenes-archivo"
+                                    type="file"
+                                    accept="image/*"
+                                    multiple
+                                >
+
+                            </label>
+
+
+                            <small>
+                                Puedes seleccionar varias imágenes.
+                            </small>
+
+                        </div>
+
+
+                        <div
+                            id="imagenes-editor"
+                            class="imagenes-editor"
+                        ></div>
+
+                    </div>
+
+
+
+                    <!-- COLORES EXCLUSIVOS -->
+
+                    <div class="seccion">
+
+                        <div class="seccion-titulo">
+
+                            <div>
+
+                                <h3>
+                                    Colores exclusivos
+                                </h3>
+
+                                <p class="ayuda">
+                                    Puedes añadir colores exclusivos.
+                                </p>
+
+                            </div>
+
+
+                            <button
+                                id="agregar-color"
+                                type="button"
+                                class="boton-secundario"
+                            >
+                                + Añadir color
+                            </button>
+
+                        </div>
+
+
+                        <div
+                            id="colores-editor"
+                            class="colores-editor"
+                        ></div>
+
+                    </div>
+
+
+
+                    <!-- ACCIONES -->
+
+                    <div class="acciones-editor">
+
+                        <button
+                            id="cancelar"
+                            type="button"
+                            class="boton-secundario"
+                        >
+                            Cancelar
+                        </button>
+
+
+                        <button
+                            type="submit"
+                            class="boton-principal"
+                        >
+                            Guardar modelo
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+        </section>
+
+
+
+        <!-- =============================================
+             PANEL CATEGORÍAS
+        ============================================== -->
+
+        <section
+            id="panel-categorias"
+            class="admin-panel oculto"
+        >
+
+            <div class="seccion">
+
+                <div class="seccion-titulo">
+
+                    <div>
+
+                        <p class="etiqueta">
+                            ORGANIZACIÓN
+                        </p>
+
+                        <h2>
+                            Categorías
+                        </h2>
+
+                        <p class="ayuda">
+                            Organiza tus productos en categorías
+                            para que sea más fácil encontrarlos.
+                        </p>
+
+                    </div>
+
+
+                    <button
+                        id="nueva-categoria"
+                        type="button"
+                        class="boton-principal"
+                    >
+
+                        + Nueva categoría
+
+                    </button>
+
+                </div>
+
+
+                <div
+                    id="lista-categorias"
+                    class="lista-categorias"
+                >
+
+                    <div class="panel-vacio">
+
+                        <div class="panel-vacio-icono">
+                            🗂️
+                        </div>
+
+                        <h3>
+                            Todavía no hay categorías
+                        </h3>
+
+                        <p>
+                            Aquí podrás crear y administrar
+                            categorías para tus productos.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =============================================
+             PANEL COLORES
+        ============================================== -->
+
+        <section
+            id="panel-colores"
+            class="admin-panel oculto"
+        >
+
+            <div class="seccion">
+
+                <div class="seccion-titulo">
+
+                    <div>
+
+                        <p class="etiqueta">
+                            COLORES
+                        </p>
+
+                        <h2>
+                            Colores disponibles
+                        </h2>
+
+                        <p class="ayuda">
+                            Estos colores estarán disponibles
+                            para los productos que los utilicen.
+                        </p>
+
+                    </div>
+
+
+                    <button
+                        id="agregar-color-universal"
+                        type="button"
+                        class="boton-principal"
+                    >
+
+                        + Añadir color
+
+                    </button>
+
+                </div>
+
+
+                <div
+                    id="colores-universales"
+                    class="colores-universales"
+                ></div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =============================================
+             PANEL VALORES DE TIENDA
+        ============================================== -->
+
+        <section
+            id="panel-valores"
+            class="admin-panel oculto"
+        >
+
+            <div class="seccion">
+
+                <div class="seccion-titulo">
+
+                    <div>
+
+                        <p class="etiqueta">
+                            CONFIGURACIÓN
+                        </p>
+
+                        <h2>
+                            Valores de tienda
+                        </h2>
+
+                        <p class="ayuda">
+                            Estos valores se aplican a toda la tienda.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="campo valor-gramo">
+
+    <label>
+        Precio por gramo
+    </label>
+
+
+    <div class="precio-gramo-control">
+
+        <span>
+            $
+        </span>
+
+        <input
+            id="precio-gramo"
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder="0.80"
+        >
+
+        <span>
+            MXN / gramo
+        </span>
+
+    </div>
+
+
+    <small>
+        Se utilizará para calcular automáticamente el precio
+        aproximado de los modelos según su peso.
+    </small>
+
+</div>
+
+
+                <div class="limites-grid">
+
+
+                    <!-- X -->
+
+                    <div class="campo">
+
+                        <label>
+                            Límite X
+                        </label>
+
+
+                        <div class="numero-control">
+
+                            <button
+                                type="button"
+                                class="numero-btn"
+                                data-target="limite-x"
+                                data-step="-10"
+                            >
+                                &lt;&lt;
+                            </button>
+
+                            <button
+                                type="button"
+                                class="numero-btn"
+                                data-target="limite-x"
+                                data-step="-1"
+                            >
+                                &lt;
+                            </button>
+
+                            <input
+                                id="limite-x"
+                                type="number"
+                                min="0"
+                                step="0.1"
+                            >
+
+                            <button
+                                type="button"
+                                class="numero-btn"
+                                data-target="limite-x"
+                                data-step="1"
+                            >
+                                &gt;
+                            </button>
+
+                            <button
+                                type="button"
+                                class="numero-btn"
+                                data-target="limite-x"
+                                data-step="10"
+                            >
+                                &gt;&gt;
+                            </button>
+
+                        </div>
+
+
+                        <small>
+                            cm
+                        </small>
+
+                    </div>
+
+
+
+                    <!-- Y -->
+
+                    <div class="campo">
+
+                        <label>
+                            Límite Y
+                        </label>
+
+
+                        <div class="numero-control">
+
+                            <button
+                                type="button"
+                                class="numero-btn"
+                                data-target="limite-y"
+                                data-step="-10"
+                            >
+                                &lt;&lt;
+                            </button>
+
+                            <button
+                                type="button"
+                                class="numero-btn"
+                                data-target="limite-y"
+                                data-step="-1"
+                            >
+                                &lt;
+                            </button>
+
+                            <input
+                                id="limite-y"
+                                type="number"
+                                min="0"
+                                step="0.1"
+                            >
+
+                            <button
+                                type="button"
+                                class="numero-btn"
+                                data-target="limite-y"
+                                data-step="1"
+                            >
+                                &gt;
+                            </button>
+
+                            <button
+                                type="button"
+                                class="numero-btn"
+                                data-target="limite-y"
+                                data-step="10"
+                            >
+                                &gt;&gt;
+                            </button>
+
+                        </div>
+
+
+                        <small>
+                            cm
+                        </small>
+
+                    </div>
+
+
+
+                    <!-- Z -->
+
+                    <div class="campo">
+
+                        <label>
+                            Límite Z
+                        </label>
+
+
+                        <div class="numero-control">
+
+                            <button
+                                type="button"
+                                class="numero-btn"
+                                data-target="limite-z"
+                                data-step="-10"
+                            >
+                                &lt;&lt;
+                            </button>
+
+                            <button
+                                type="button"
+                                class="numero-btn"
+                                data-target="limite-z"
+                                data-step="-1"
+                            >
+                                &lt;
+                            </button>
+
+                            <input
+                                id="limite-z"
+                                type="number"
+                                min="0"
+                                step="0.1"
+                            >
+
+                            <button
+                                type="button"
+                                class="numero-btn"
+                                data-target="limite-z"
+                                data-step="1"
+                            >
+                                &gt;
+                            </button>
+
+                            <button
+                                type="button"
+                                class="numero-btn"
+                                data-target="limite-z"
+                                data-step="10"
+                            >
+                                &gt;&gt;
+                            </button>
+
+                        </div>
+
+
+                        <small>
+                            cm
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <button
+                    id="guardar-configuracion"
+                    type="button"
+                    class="boton-principal"
+                >
+
+                    Guardar configuración
+
+                </button>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<!-- =====================================================
+     MODAL CATEGORÍA
+===================================================== -->
+
+<div
+    id="modal-categoria"
+    class="modal oculto"
+>
+
+    <div class="modal-contenido categoria-modal">
+
+        <button
+            id="cerrar-modal-categoria"
+            type="button"
+            class="modal-cerrar"
+        >
+            ×
+        </button>
+
+
+        <p class="etiqueta">
+            CATEGORÍAS
+        </p>
+
+
+        <h2>
+            Nueva categoría
+        </h2>
+
+
+        <p class="ayuda">
+            Crea una categoría para organizar tus productos.
+        </p>
+
+
+        <div class="campo">
+
+            <label>
+                Nombre
+            </label>
+
+            <input
+                id="nombre-categoria"
+                type="text"
+                placeholder="Ej. Figuras"
+                maxlength="50"
+            >
+
+        </div>
+
+
+        <button
+            id="guardar-categoria"
+            type="button"
+            class="boton-principal"
+        >
+            Crear categoría
+        </button>
+
+    </div>
+
+</div>
+
+<!-- =====================================================
+     MODAL COLORES
+===================================================== -->
+
+<div
+    id="modal-color"
+    class="modal oculto"
+>
+
+    <div class="modal-contenido">
+
+        <button
+            id="cerrar-modal"
+            type="button"
+            class="modal-cerrar"
+        >
+            ×
+        </button>
+
+
+        <p class="etiqueta">
+            COLORES
+        </p>
+
+
+        <h2>
+            Seleccionar color
+        </h2>
+
+
+        <p class="ayuda">
+            Elige un color básico o crea uno personalizado.
+        </p>
+
+
+        <div
+            id="paleta"
+            class="paleta"
+        ></div>
+
+
+        <div class="color-personalizado">
+
+            <h3>
+                Crear color personalizado
+            </h3>
+
+
+            <div class="grid-2">
+
+                <div class="campo">
+
+                    <label>
+                        Nombre
+                    </label>
+
+                    <input
+                        id="nuevo-color-nombre"
+                        type="text"
+                        placeholder="Azul cielo"
+                    >
+
+                </div>
+
+
+                <div class="campo">
+
+                    <label>
+                        Código HEX
+                    </label>
+
+                    <input
+                        id="nuevo-color-hex"
+                        type="text"
+                        placeholder="#87CEEB"
+                    >
+
+                </div>
+
+            </div>
+
+
+            <button
+                id="crear-color"
+                type="button"
+                class="boton-principal"
+            >
+                Crear color
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="supabaseClient.js"></script>
+
+<script src="admin-auth.js"></script>
+
+</body>
+
+</html>
