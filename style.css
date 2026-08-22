@@ -2915,4 +2915,159 @@ footer .copyright {
 
     }
 
+
+
+    /* =================================================
+       TIENDA EN CELULAR
+    ================================================= */
+
+    .productos {
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap:
+            12px;
+
+        width:
+            100%;
+
+    }
+
+
+    .producto {
+
+        border-radius:
+            12px;
+
+    }
+
+
+    .imagen-producto {
+
+        height:
+            145px;
+
+    }
+
+
+    .modelo-prueba {
+
+        font-size:
+            55px;
+
+    }
+
+
+    .informacion {
+
+        padding:
+            10px;
+
+    }
+
+
+    .informacion h3 {
+
+        margin-bottom:
+            4px;
+
+        font-size:
+            14px;
+
+    }
+
+
+    .producto-categoria {
+
+        margin-bottom:
+            5px;
+
+        padding:
+            3px 6px;
+
+        font-size:
+            8px;
+
+    }
+
+
+    .descripcion {
+
+        min-height:
+            auto;
+
+        margin-bottom:
+            8px;
+
+        font-size:
+            11px;
+
+        line-height:
+            1.35;
+
+        display:
+            -webkit-box;
+
+        -webkit-line-clamp:
+            2;
+
+        -webkit-box-orient:
+            vertical;
+
+        overflow:
+            hidden;
+
+    }
+
+
+    .producto-abajo {
+
+        flex-direction:
+            column;
+
+        align-items:
+            stretch;
+
+        gap:
+            7px;
+
+    }
+
+
+    .producto-abajo strong {
+
+        font-size:
+            12px;
+
+    }
+
+
+    .boton-modelo {
+
+        width:
+            100%;
+
+        padding:
+            7px 5px;
+
+        font-size:
+            11px;
+
+    }
+
+
+    .personalizable-badge {
+
+        margin-bottom:
+            6px;
+
+        padding:
+            3px 6px;
+
+        font-size:
+            8px;
+
+    }
+
 }
