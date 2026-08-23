@@ -3651,6 +3651,173 @@ select {
 
 }
 
+
+/* =====================================================
+   LAYOUT DE ADMIN EN CELULAR
+   (el sidebar de 235px fijo era lo que deformaba
+   todo el panel en pantallas angostas)
+===================================================== */
+
+@media (max-width: 880px) {
+
+    .admin-layout {
+
+        width: 92%;
+
+        margin: 20px auto 60px;
+
+        grid-template-columns: 1fr;
+
+        gap: 18px;
+
+    }
+
+
+    .admin-sidebar {
+
+        position: static;
+
+        min-height: auto;
+
+        padding: 14px;
+
+    }
+
+
+    .admin-sidebar-header {
+
+        padding-bottom: 14px;
+
+        margin-bottom: 10px;
+
+    }
+
+
+    .admin-sidebar-nav {
+
+        flex-direction: row;
+
+        flex-wrap: nowrap;
+
+        overflow-x: auto;
+
+        -webkit-overflow-scrolling: touch;
+
+        gap: 8px;
+
+        padding-bottom: 2px;
+
+        scrollbar-width: none;
+
+    }
+
+
+    .admin-sidebar-nav::-webkit-scrollbar {
+
+        display: none;
+
+    }
+
+
+    .admin-sidebar-item {
+
+        flex: 0 0 auto;
+
+        width: auto;
+
+        white-space: nowrap;
+
+    }
+
+
+    .admin-sidebar-footer {
+
+        margin-top: 14px;
+
+        padding-top: 14px;
+
+    }
+
+
+    .admin-header h1 {
+
+        font-size: 28px;
+
+    }
+
+
+    .editor {
+
+        padding: 18px;
+
+    }
+
+
+    .modal-contenido {
+
+        padding: 20px;
+
+    }
+
+}
+
+
+@media (max-width: 560px) {
+
+    .admin-navbar {
+
+        padding: 0 4%;
+
+    }
+
+
+    .lista-modelos {
+
+        grid-template-columns: 1fr;
+
+    }
+
+
+    .lista-categorias {
+
+        grid-template-columns: 1fr;
+
+    }
+
+
+    .colores-universales,
+    .colores-editor {
+
+        grid-template-columns:
+            repeat(auto-fill, minmax(120px, 1fr));
+
+    }
+
+
+    .imagenes-editor {
+
+        grid-template-columns:
+            repeat(auto-fill, minmax(110px, 1fr));
+
+    }
+
+
+    .categoria-productos-modal {
+
+        width: 100%;
+
+    }
+
+
+    .paleta {
+
+        grid-template-columns:
+            repeat(4, 1fr);
+
+    }
+
+}
+
 /* =====================================================
    PEDIDOS — ESTADO
 ===================================================== */
@@ -4965,5 +5132,173 @@ select {
             0,
             .04
         );
+
+}
+
+/* =====================================================
+   NOTIFICACIONES (reemplazo de alert())
+===================================================== */
+
+#admin-toast-contenedor {
+
+    position: fixed;
+
+    top: 20px;
+
+    right: 20px;
+
+    z-index: 999999;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 10px;
+
+    max-width: min(360px, calc(100vw - 40px));
+
+}
+
+
+.admin-toast {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 10px;
+
+    padding: 14px 16px;
+
+    border-radius: 12px;
+
+    border: 1px solid #e7e7e7;
+
+    background: #ffffff;
+
+    box-shadow: 0 12px 30px rgba(0,0,0,.12);
+
+    font-size: 13px;
+
+    line-height: 1.4;
+
+    color: #171717;
+
+    opacity: 0;
+
+    transform: translateY(-8px);
+
+    transition: opacity .25s ease, transform .25s ease;
+
+}
+
+.admin-toast.mostrar {
+
+    opacity: 1;
+
+    transform: translateY(0);
+
+}
+
+.admin-toast.salir {
+
+    opacity: 0;
+
+    transform: translateY(-8px);
+
+}
+
+.admin-toast-icono {
+
+    flex-shrink: 0;
+
+    font-size: 16px;
+
+    line-height: 1;
+
+}
+
+.admin-toast-texto {
+
+    flex: 1;
+
+    word-break: break-word;
+
+}
+
+.admin-toast-cerrar {
+
+    flex-shrink: 0;
+
+    border: none;
+
+    background: transparent;
+
+    color: inherit;
+
+    opacity: .5;
+
+    cursor: pointer;
+
+    font-size: 15px;
+
+    line-height: 1;
+
+    padding: 0;
+
+}
+
+.admin-toast-cerrar:hover {
+
+    opacity: 1;
+
+}
+
+.admin-toast.exito {
+
+    border-color: #bbf7d0;
+
+    background: #f0fdf4;
+
+    color: #15803d;
+
+}
+
+.admin-toast.error {
+
+    border-color: #fecaca;
+
+    background: #fff1f2;
+
+    color: #b91c1c;
+
+}
+
+.admin-toast.advertencia {
+
+    border-color: #fde68a;
+
+    background: #fffbeb;
+
+    color: #92400e;
+
+}
+
+
+@media (max-width: 640px) {
+
+    #admin-toast-contenedor {
+
+        top: auto;
+
+        bottom: 20px;
+
+        right: 12px;
+
+        left: 12px;
+
+        max-width: none;
+
+    }
 
 }

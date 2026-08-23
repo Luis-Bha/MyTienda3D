@@ -4,6 +4,122 @@
 
 
 // =====================================================
+// NOTIFICACIONES (reemplazo de alert())
+// =====================================================
+
+const ICONOS_TOAST = {
+    exito: "✓",
+    error: "✕",
+    advertencia: "⚠"
+};
+
+const DURACION_TOAST = {
+    exito: 2500,
+    error: 5000,
+    advertencia: 4500
+};
+
+function mostrarToast(
+    mensaje,
+    tipo = "exito"
+) {
+
+    const contenedor =
+        document.querySelector(
+            "#admin-toast-contenedor"
+        );
+
+    if (!contenedor) {
+
+        // Respaldo por si el contenedor no existe todavía
+        console.log(
+            `[${tipo}]`,
+            mensaje
+        );
+
+        return;
+
+    }
+
+    const toast =
+        document.createElement(
+            "div"
+        );
+
+    toast.className =
+        `admin-toast ${tipo}`;
+
+    toast.innerHTML = `
+
+        <span class="admin-toast-icono">
+            ${ICONOS_TOAST[tipo] || ICONOS_TOAST.exito}
+        </span>
+
+        <span class="admin-toast-texto"></span>
+
+        <button
+            type="button"
+            class="admin-toast-cerrar"
+            aria-label="Cerrar"
+        >
+            ×
+        </button>
+
+    `;
+
+    toast.querySelector(
+        ".admin-toast-texto"
+    ).textContent =
+        mensaje;
+
+    const cerrar = () => {
+
+        toast.classList.remove(
+            "mostrar"
+        );
+
+        toast.classList.add(
+            "salir"
+        );
+
+        setTimeout(
+            () => toast.remove(),
+            250
+        );
+
+    };
+
+    toast.querySelector(
+        ".admin-toast-cerrar"
+    ).addEventListener(
+        "click",
+        cerrar
+    );
+
+    contenedor.appendChild(
+        toast
+    );
+
+    requestAnimationFrame(
+        () => {
+
+            toast.classList.add(
+                "mostrar"
+            );
+
+        }
+    );
+
+    setTimeout(
+        cerrar,
+        DURACION_TOAST[tipo] ||
+        DURACION_TOAST.exito
+    );
+
+}
+
+
+// =====================================================
 // STORAGE LOCAL DE RESPALDO
 // =====================================================
 
@@ -283,8 +399,9 @@ async function guardarConfiguracion() {
 
         actualizarPreciosPorPeso();
 
-        alert(
-            "Configuración guardada correctamente."
+        mostrarToast(
+            "Configuración guardada correctamente.",
+            "exito"
         );
 
     } catch (error) {
@@ -294,8 +411,9 @@ async function guardarConfiguracion() {
             error
         );
 
-        alert(
-            "No se pudo guardar la configuración."
+        mostrarToast(
+            "No se pudo guardar la configuración.",
+            "error"
         );
 
     }
@@ -627,8 +745,9 @@ async function crearCategoria() {
 
     if (!nombre) {
 
-        alert(
-            "Escribe el nombre de la categoría."
+        mostrarToast(
+            "Escribe el nombre de la categoría.",
+            "advertencia"
         );
 
         return;
@@ -645,8 +764,9 @@ async function crearCategoria() {
 
     if (existe) {
 
-        alert(
-            "Ya existe una categoría con ese nombre."
+        mostrarToast(
+            "Ya existe una categoría con ese nombre.",
+            "advertencia"
         );
 
         return;
@@ -685,8 +805,9 @@ async function crearCategoria() {
             error
         );
 
-        alert(
-            "No se pudo crear la categoría."
+        mostrarToast(
+            "No se pudo crear la categoría.",
+            "error"
         );
 
     }
@@ -790,8 +911,9 @@ async function eliminarCategoria(
             error
         );
 
-        alert(
-            "No se pudo eliminar la categoría."
+        mostrarToast(
+            "No se pudo eliminar la categoría.",
+            "error"
         );
 
     }
@@ -1014,9 +1136,10 @@ function abrirEditorCategoria(
                         error
                     );
 
-                    alert(
-                        "No se pudieron guardar los productos de la categoría."
-                    );
+                    mostrarToast(
+            "No se pudieron guardar los productos de la categoría.",
+            "error"
+        );
 
                 }
 
@@ -1111,6 +1234,8 @@ async function cargarProductosAdmin() {
 
         mostrarModelos();
 
+        renderizarCategorias();
+
     } catch (error) {
 
         console.error(
@@ -1122,6 +1247,8 @@ async function cargarProductosAdmin() {
             cargarProductosLocal();
 
         mostrarModelos();
+
+        renderizarCategorias();
 
     }
 
@@ -2281,9 +2408,10 @@ formularioModelo.addEventListener(
             !z
         ) {
 
-            alert(
-                "Completa nombre, descripción y medidas."
-            );
+            mostrarToast(
+            "Completa nombre, descripción y medidas.",
+            "advertencia"
+        );
 
             return;
 
@@ -2452,9 +2580,10 @@ formularioModelo.addEventListener(
 
             cerrarEditor();
 
-            alert(
-                "Modelo guardado correctamente."
-            );
+            mostrarToast(
+            "Modelo guardado correctamente.",
+            "exito"
+        );
 
         } catch (error) {
 
@@ -2463,9 +2592,10 @@ formularioModelo.addEventListener(
                 error
             );
 
-            alert(
-                "No se pudo guardar el modelo en Supabase."
-            );
+            mostrarToast(
+            "No se pudo guardar el modelo en Supabase.",
+            "error"
+        );
 
         }
 
@@ -2781,8 +2911,9 @@ async function eliminarModelo(
             error
         );
 
-        alert(
-            "No se pudo desactivar el producto."
+        mostrarToast(
+            "No se pudo desactivar el producto.",
+            "error"
         );
 
     }
@@ -3274,9 +3405,10 @@ function mostrarColoresUniversales(
                                 error
                             );
 
-                            alert(
-                                "No se pudo actualizar el color."
-                            );
+                            mostrarToast(
+            "No se pudo actualizar el color.",
+            "error"
+        );
 
                         }
 
@@ -3406,8 +3538,9 @@ async function abrirPaleta(
             error
         );
 
-        alert(
-            "No se pudieron cargar los colores."
+        mostrarToast(
+            "No se pudieron cargar los colores.",
+            "error"
         );
 
     }
@@ -3623,9 +3756,10 @@ if (agregarColorUniversal) {
                 )
             ) {
 
-                alert(
-                    "Código HEX inválido."
-                );
+                mostrarToast(
+            "Código HEX inválido.",
+            "advertencia"
+        );
 
                 return;
 
@@ -3666,9 +3800,10 @@ if (agregarColorUniversal) {
 
                 await cargarColoresAdmin();
 
-                alert(
-                    "Color añadido correctamente."
-                );
+                mostrarToast(
+            "Color añadido correctamente.",
+            "exito"
+        );
 
             } catch (error) {
 
@@ -3677,9 +3812,10 @@ if (agregarColorUniversal) {
                     error
                 );
 
-                alert(
-                    "No se pudo crear el color."
-                );
+                mostrarToast(
+            "No se pudo crear el color.",
+            "error"
+        );
 
             }
 
@@ -3720,9 +3856,10 @@ if (crearColor) {
 
             if (!nombre) {
 
-                alert(
-                    "Escribe el nombre del color."
-                );
+                mostrarToast(
+            "Escribe el nombre del color.",
+            "advertencia"
+        );
 
                 return;
 
@@ -3734,9 +3871,10 @@ if (crearColor) {
                 )
             ) {
 
-                alert(
-                    "El código HEX debe tener el formato #000000."
-                );
+                mostrarToast(
+            "El código HEX debe tener el formato #000000.",
+            "advertencia"
+        );
 
                 return;
 
@@ -3820,9 +3958,10 @@ if (crearColor) {
                     error
                 );
 
-                alert(
-                    "No se pudo crear el color."
-                );
+                mostrarToast(
+            "No se pudo crear el color.",
+            "error"
+        );
 
             }
 
