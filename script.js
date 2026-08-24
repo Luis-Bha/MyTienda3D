@@ -123,6 +123,11 @@ const detalleModelo =
         "#detalle-modelo"
     );
 
+const detalleImagenContenedor =
+    document.querySelector(
+        "#detalle-imagen"
+    );
+
 const detalleMiniaturas =
     document.querySelector(
         "#detalle-miniaturas"
@@ -197,6 +202,50 @@ const enlacePersonalizado =
     document.querySelector(
         'nav a[href="#personalizado"]'
     );
+
+const heroSection =
+    document.querySelector(
+        "#inicio"
+    );
+
+const servicioSection =
+    document.querySelector(
+        "#servicio-cliente"
+    );
+
+const enlaceAyuda =
+    document.querySelector(
+        'nav a[href="#servicio-cliente"]'
+    );
+
+
+// =====================================================
+// MOSTRAR / OCULTAR SECCIONES AL VER UN PRODUCTO
+// =====================================================
+
+function ocultarSeccionesFueraDelDetalle() {
+
+    if (heroSection) {
+        heroSection.style.display = "none";
+    }
+
+    if (servicioSection) {
+        servicioSection.style.display = "none";
+    }
+
+}
+
+function restaurarSeccionesFueraDelDetalle() {
+
+    if (heroSection) {
+        heroSection.style.display = "";
+    }
+
+    if (servicioSection) {
+        servicioSection.style.display = "";
+    }
+
+}
 
 
 // =====================================================
@@ -1635,6 +1684,9 @@ function mostrarProducto(
     }
 
 
+    ocultarSeccionesFueraDelDetalle();
+
+
     if (
         detalleSection
     ) {
@@ -2113,6 +2165,159 @@ function mostrarImagenes() {
 }
 
 
+// =====================================================
+// IMAGEN AMPLIADA (LIGHTBOX)
+// =====================================================
+
+function abrirImagenAmpliada(
+    src,
+    alt
+) {
+
+    let overlay =
+        document.querySelector(
+            "#lightbox-imagen"
+        );
+
+    if (!overlay) {
+
+        overlay =
+            document.createElement(
+                "div"
+            );
+
+        overlay.id =
+            "lightbox-imagen";
+
+        overlay.className =
+            "lightbox-imagen";
+
+        overlay.innerHTML = `
+
+            <button
+                type="button"
+                class="lightbox-cerrar"
+                aria-label="Cerrar"
+            >
+                ×
+            </button>
+
+            <img alt="">
+
+        `;
+
+        document.body.appendChild(
+            overlay
+        );
+
+        overlay.addEventListener(
+            "click",
+            event => {
+
+                if (
+                    event.target ===
+                        overlay ||
+                    event.target.classList.contains(
+                        "lightbox-cerrar"
+                    )
+                ) {
+
+                    cerrarImagenAmpliada();
+
+                }
+
+            }
+        );
+
+        document.addEventListener(
+            "keydown",
+            event => {
+
+                if (
+                    event.key ===
+                    "Escape"
+                ) {
+
+                    cerrarImagenAmpliada();
+
+                }
+
+            }
+        );
+
+    }
+
+    const img =
+        overlay.querySelector(
+            "img"
+        );
+
+    img.src =
+        src;
+
+    img.alt =
+        alt ||
+        "";
+
+    overlay.classList.add(
+        "activo"
+    );
+
+    document.body.style.overflow =
+        "hidden";
+
+}
+
+
+function cerrarImagenAmpliada() {
+
+    const overlay =
+        document.querySelector(
+            "#lightbox-imagen"
+        );
+
+    if (overlay) {
+
+        overlay.classList.remove(
+            "activo"
+        );
+
+    }
+
+    document.body.style.overflow =
+        "";
+
+}
+
+
+if (
+    detalleImagenContenedor
+) {
+
+    detalleImagenContenedor.addEventListener(
+        "click",
+        () => {
+
+            const img =
+                detalleModelo?.querySelector(
+                    "img"
+                );
+
+            if (img) {
+
+                abrirImagenAmpliada(
+                    img.src,
+                    img.alt
+                );
+
+            }
+
+        }
+    );
+
+}
+
+
 function mostrarImagenPrincipal(
     indice
 ) {
@@ -2306,7 +2511,14 @@ if (
 
 
             const mensaje =
-                `Hola, quiero preguntar por disponibilidad de ${nombre}. Tamaño: ${tamano}. Color: ${color}. Cantidad: ${cantidad}. Subtotal aproximado: $${formatoPrecio(subtotal)} MXN.`;
+                `Hola, quiero preguntar sobre la disponibilidad de este modelo:\n\n` +
+                `Modelo: ${nombre}\n` +
+                `Tamaño: ${tamano}\n` +
+                `Color: ${color}\n` +
+                `Cantidad: ${cantidad}\n` +
+                `Subtotal aproximado: $${formatoPrecio(subtotal)} MXN\n` +
+                `Envío: A cotizar\n\n` +
+                `¿Me podrían confirmar disponibilidad? Gracias.`;
 
 
             const url =
@@ -2348,6 +2560,9 @@ function volverAModelos() {
         );
 
     }
+
+
+    restaurarSeccionesFueraDelDetalle();
 
 
     if (
@@ -2442,6 +2657,9 @@ if (
             }
 
 
+            restaurarSeccionesFueraDelDetalle();
+
+
             document
                 .querySelector(
                     "#inicio"
@@ -2455,6 +2673,42 @@ if (
                         "start"
 
                 });
+
+        }
+    );
+
+}
+
+
+// =====================================================
+// NAVBAR — AYUDA
+// =====================================================
+
+if (
+    enlaceAyuda
+) {
+
+    enlaceAyuda.addEventListener(
+        "click",
+        () => {
+
+            if (
+                detalleSection?.classList.contains(
+                    "activo"
+                )
+            ) {
+
+                detalleSection.classList.remove(
+                    "activo"
+                );
+
+                if (modelosSection) {
+                    modelosSection.style.display = "";
+                }
+
+                restaurarSeccionesFueraDelDetalle();
+
+            }
 
         }
     );
@@ -2496,6 +2750,9 @@ if (
                     "";
 
             }
+
+
+            restaurarSeccionesFueraDelDetalle();
 
 
             document

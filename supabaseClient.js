@@ -717,7 +717,14 @@ async function actualizarProductoSupabase(
                 null,
 
             personalizable:
-                datos.personalizable === true
+                datos.personalizable === true,
+
+            imagenes:
+                Array.isArray(
+                    datos.imagenes
+                )
+                    ? datos.imagenes
+                    : []
 
         })
         .eq(
