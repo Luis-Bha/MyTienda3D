@@ -685,6 +685,26 @@ select {
     color: #dddddd;
 }
 
+.tamano-predeterminado {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 105px;
+    padding: 12px 15px;
+    border: 1px dashed #dddddd;
+    border-radius: 12px;
+    background: #fafafa;
+    color: #171717;
+}
+
+.tamano-predeterminado strong {
+    font-size: 14px;
+}
+
+.tamano-predeterminado small {
+    color: #777777;
+}
+
 
 /* =====================================================
    DATOS

@@ -1730,9 +1730,79 @@ function mostrarTamanos() {
         "";
 
 
-    Object.entries(
-        TAMANOS
-    )
+    const tamanosDisponibles =
+        Object.entries(
+            TAMANOS
+        )
+        .filter(
+            ([id]) => {
+
+                // "Mediano" siempre se muestra (es el tamaño base).
+                // "Pequeño" y "Grande" solo se muestran si el
+                // administrador les puso un precio mayor a 0.
+
+                if (
+                    id ===
+                    "mediano"
+                ) {
+
+                    return true;
+
+                }
+
+                return (
+                    Number(
+                        productoActual
+                            ?.precios
+                            ?.[id]
+                    ) || 0
+                ) > 0;
+
+            }
+        );
+
+
+    // Si el único tamaño disponible es "Mediano", no tiene
+    // caso mostrar un selector: se muestra como predeterminado.
+
+    if (
+        tamanosDisponibles.length <=
+        1
+    ) {
+
+        tamanoActual =
+            "mediano";
+
+        const etiqueta =
+            document.createElement(
+                "div"
+            );
+
+        etiqueta.className =
+            "tamano-predeterminado";
+
+        etiqueta.innerHTML = `
+
+            <strong>
+                Mediano
+            </strong>
+
+            <small>
+                Tamaño predeterminado
+            </small>
+
+        `;
+
+        detalleTamanos.appendChild(
+            etiqueta
+        );
+
+        return;
+
+    }
+
+
+    tamanosDisponibles
     .forEach(
         (
             [id, tamano]
