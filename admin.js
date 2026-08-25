@@ -601,8 +601,9 @@ function renderizarCategorias() {
                 )
                 .filter(
                     producto =>
-                        producto.categoriaId ===
-                        categoria.id
+                        producto.categoriaIds?.includes(
+                            categoria.id
+                        )
                 )
                 .length;
 
@@ -838,8 +839,9 @@ async function eliminarCategoria(
         )
         .some(
             producto =>
-                producto.categoriaId ===
-                categoriaId
+                producto.categoriaIds?.includes(
+                    categoriaId
+                )
         );
 
     const confirmar =
@@ -877,12 +879,17 @@ async function eliminarCategoria(
             producto => {
 
                 if (
-                    producto.categoriaId ===
-                    categoriaId
+                    producto.categoriaIds?.includes(
+                        categoriaId
+                    )
                 ) {
 
-                    producto.categoriaId =
-                        null;
+                    producto.categoriaIds =
+                        producto.categoriaIds.filter(
+                            id =>
+                                id !==
+                                categoriaId
+                        );
 
                 }
 
@@ -988,8 +995,9 @@ function abrirEditorCategoria(
                                     type="checkbox"
                                     value="${producto.id}"
                                     ${
-                                        producto.categoriaId ===
-                                        categoria.id
+                                        producto.categoriaIds?.includes(
+                                            categoria.id
+                                        )
                                             ? "checked"
                                             : ""
                                     }
@@ -1091,30 +1099,52 @@ function abrirEditorCategoria(
                                 producto.id
                             );
 
+                        const yaPertenecia =
+                            producto.categoriaIds?.includes(
+                                categoria.id
+                            ) ??
+                            false;
+
                         if (
-                            debePertenecer
+                            debePertenecer ===
+                            yaPertenecia
                         ) {
 
-                            producto.categoriaId =
-                                categoria.id;
+                            // No cambió nada para este
+                            // producto respecto a esta
+                            // categoría, no hace falta
+                            // tocar la base de datos.
 
-                        } else if (
-                            producto.categoriaId ===
-                            categoria.id
-                        ) {
-
-                            producto.categoriaId =
-                                null;
+                            continue;
 
                         }
+
+                        const categoriaIdsActuales =
+                            Array.isArray(
+                                producto.categoriaIds
+                            )
+                                ? producto.categoriaIds
+                                : [];
+
+                        producto.categoriaIds =
+                            debePertenecer
+                                ? [
+                                    ...categoriaIdsActuales,
+                                    categoria.id
+                                ]
+                                : categoriaIdsActuales.filter(
+                                    id =>
+                                        id !==
+                                        categoria.id
+                                );
 
                         if (
                             producto.supabaseId
                         ) {
 
-                            await actualizarProductoSupabase(
+                            await guardarCategoriasProductoSupabase(
                                 producto.supabaseId,
-                                producto
+                                producto.categoriaIds
                             );
 
                         }
@@ -1155,61 +1185,184 @@ function abrirEditorCategoria(
 
 function actualizarSelectorCategorias() {
 
-    const selector =
+    const contenedor =
         document.querySelector(
-            "#categoria-producto"
+            "#categorias-producto"
         );
 
-    if (!selector) {
+    if (!contenedor) {
 
         return;
 
     }
 
-    const valor =
-        selector.value;
+    const seleccionActual =
+        Array.from(
+            contenedor.querySelectorAll(
+                'input[type="checkbox"]:checked'
+            )
+        )
+        .map(
+            input =>
+                input.value
+        );
 
-    selector.innerHTML = `
+    if (
+        categorias.length ===
+        0
+    ) {
 
-        <option value="">
-            Sin categoría
-        </option>
+        contenedor.innerHTML = `
 
-    `;
+            <p class="ayuda">
+                No hay categorías creadas todavía.
+            </p>
 
-    categorias.forEach(
-        categoria => {
+        `;
 
-            const opcion =
-                document.createElement(
-                    "option"
+        return;
+
+    }
+
+    contenedor.innerHTML =
+        categorias
+        .map(
+            categoria => `
+
+                <label class="categoria-producto-check">
+
+                    <input
+                        type="checkbox"
+                        value="${categoria.id}"
+                    >
+
+                    <span>
+                        ${categoria.nombre}
+                    </span>
+
+                </label>
+
+            `
+        )
+        .join("");
+
+    contenedor
+    .querySelectorAll(
+        'input[type="checkbox"]'
+    )
+    .forEach(
+        input => {
+
+            if (
+                seleccionActual.includes(
+                    input.value
+                )
+            ) {
+
+                input.checked =
+                    true;
+
+            }
+
+            const etiqueta =
+                input.closest(
+                    ".categoria-producto-check"
                 );
 
-            opcion.value =
-                categoria.id;
+            const sincronizar =
+                () => {
 
-            opcion.textContent =
-                categoria.nombre;
+                    etiqueta.classList.toggle(
+                        "marcada",
+                        input.checked
+                    );
 
-            selector.appendChild(
-                opcion
+                };
+
+            sincronizar();
+
+            input.addEventListener(
+                "change",
+                sincronizar
             );
 
         }
     );
 
-    if (
-        categorias.some(
-            categoria =>
-                categoria.id ===
-                valor
-        )
-    ) {
+}
 
-        selector.value =
-            valor;
+
+function obtenerCategoriasSeleccionadasProducto() {
+
+    const contenedor =
+        document.querySelector(
+            "#categorias-producto"
+        );
+
+    if (!contenedor) {
+
+        return [];
 
     }
+
+    return Array.from(
+        contenedor.querySelectorAll(
+            'input[type="checkbox"]:checked'
+        )
+    )
+    .map(
+        input =>
+            input.value
+    );
+
+}
+
+
+function marcarCategoriasProducto(
+    categoriaIds
+) {
+
+    const contenedor =
+        document.querySelector(
+            "#categorias-producto"
+        );
+
+    if (!contenedor) {
+
+        return;
+
+    }
+
+    const ids =
+        Array.isArray(
+            categoriaIds
+        )
+            ? categoriaIds
+            : [];
+
+    contenedor
+    .querySelectorAll(
+        'input[type="checkbox"]'
+    )
+    .forEach(
+        input => {
+
+            input.checked =
+                ids.includes(
+                    input.value
+                );
+
+            input
+                .closest(
+                    ".categoria-producto-check"
+                )
+                ?.classList.toggle(
+                    "marcada",
+                    input.checked
+                );
+
+        }
+    );
 
 }
 
@@ -1385,11 +1538,20 @@ function mostrarModelos() {
                     producto.precios?.mediano
                 ) || 0;
 
-            const categoria =
-                categorias.find(
-                    item =>
-                        item.id ===
-                        producto.categoriaId
+            const nombresCategorias =
+                categorias
+                .filter(
+                    categoria =>
+                        producto.categoriaIds?.includes(
+                            categoria.id
+                        )
+                )
+                .map(
+                    categoria =>
+                        categoria.nombre
+                )
+                .join(
+                    ", "
                 );
 
             tarjeta.innerHTML = `
@@ -1407,11 +1569,11 @@ function mostrarModelos() {
                     </h3>
 
                     ${
-                        categoria
+                        nombresCategorias
 
                             ? `
                                 <p>
-                                    ${categoria.nombre}
+                                    ${nombresCategorias}
                                 </p>
                             `
 
@@ -1589,17 +1751,9 @@ function editarModelo(
 
     actualizarSelectorCategorias();
 
-    const selectorCategoria =
-        document.querySelector(
-            "#categoria-producto"
-        );
-
-    if (selectorCategoria) {
-
-        selectorCategoria.value =
-            producto.categoriaId || "";
-
-    }
+    marcarCategoriasProducto(
+        producto.categoriaIds
+    );
 
     document.querySelector(
         "#medida-x"
@@ -1766,17 +1920,9 @@ function limpiarFormulario() {
 
     actualizarSelectorCategorias();
 
-    const selectorCategoria =
-        document.querySelector(
-            "#categoria-producto"
-        );
-
-    if (selectorCategoria) {
-
-        selectorCategoria.value =
-            "";
-
-    }
+    marcarCategoriasProducto(
+        []
+    );
 
     imagenesEditor =
         [];
@@ -2394,11 +2540,8 @@ formularioModelo.addEventListener(
                 ).value
             );
 
-        const categoriaId =
-            document.querySelector(
-                "#categoria-producto"
-            )?.value ||
-            null;
+        const categoriaIds =
+            obtenerCategoriasSeleccionadasProducto();
 
         if (
             !nombre ||
@@ -2440,7 +2583,7 @@ formularioModelo.addEventListener(
 
             descripcion,
 
-            categoriaId,
+            categoriaIds,
 
             personalizable:
                 modeloPersonalizable,
@@ -2467,25 +2610,25 @@ formularioModelo.addEventListener(
             precios: {
 
                 pequeno:
-                    calcularPrecioPorPeso(
+                    Number(
                         document.querySelector(
-                            "#peso-50"
+                            "#precio-50"
                         ).value
-                    ),
+                    ) || 0,
 
                 mediano:
-                    calcularPrecioPorPeso(
+                    Number(
                         document.querySelector(
-                            "#peso-100"
+                            "#precio-100"
                         ).value
-                    ),
+                    ) || 0,
 
                 grande:
-                    calcularPrecioPorPeso(
+                    Number(
                         document.querySelector(
-                            "#peso-150"
+                            "#precio-150"
                         ).value
-                    )
+                    ) || 0
 
             },
 
@@ -2563,6 +2706,11 @@ formularioModelo.addEventListener(
             await guardarColoresProductoSupabase(
                 producto.supabaseId,
                 producto.coloresExtra
+            );
+
+            await guardarCategoriasProductoSupabase(
+                producto.supabaseId,
+                producto.categoriaIds
             );
 
             producto.id =
