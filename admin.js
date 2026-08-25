@@ -2361,6 +2361,12 @@ function calcularPrecioPorPeso(
 
 function actualizarPreciosPorPeso() {
 
+    // Esto ya NO escribe el precio por el usuario: solo deja
+    // un "placeholder" (texto guía) con el precio sugerido
+    // según el peso y el precio por gramo de la tienda.
+    // El precio real que se guarda es el que el admin escriba
+    // a mano en el campo.
+
     const relaciones = [
 
         [
@@ -2404,7 +2410,7 @@ function actualizarPreciosPorPeso() {
 
             }
 
-            precio.value =
+            precio.placeholder =
                 calcularPrecioPorPeso(
                     peso.value
                 ).toFixed(2);
