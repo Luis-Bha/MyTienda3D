@@ -26,7 +26,8 @@ async function cargarProductosSupabase() {
         .from("productos")
         .select(`
             *,
-            producto_tamanos (*)
+            producto_tamanos (*),
+            producto_categorias (categoria_id)
         `);
 
     if (
@@ -159,9 +160,16 @@ function convertirProductosSupabase(
                 // NUEVOS CAMPOS
                 // =====================================
 
-                categoriaId:
-                    producto.categoria_id ||
-                    null,
+                categoriaIds:
+                    Array.isArray(
+                        producto.producto_categorias
+                    )
+                        ? producto.producto_categorias
+                            .map(
+                                pc =>
+                                    pc.categoria_id
+                            )
+                        : [],
 
 
                 personalizable:
@@ -712,10 +720,6 @@ async function actualizarProductoSupabase(
             activo:
                 datos.activo !== false,
 
-            categoria_id:
-                datos.categoriaId ||
-                null,
-
             personalizable:
                 datos.personalizable === true,
 
@@ -750,6 +754,90 @@ async function actualizarProductoSupabase(
 
 
 // =====================================================
+// CATEGORÍAS DEL PRODUCTO (varias por producto)
+// =====================================================
+
+async function guardarCategoriasProductoSupabase(
+    productoId,
+    categoriaIds
+) {
+
+    const {
+        error: errorEliminar
+    } = await supabaseClient
+        .from("producto_categorias")
+        .delete()
+        .eq(
+            "producto_id",
+            productoId
+        );
+
+    if (
+        errorEliminar
+    ) {
+
+        throw errorEliminar;
+
+    }
+
+
+    const idsValidos =
+        Array.isArray(
+            categoriaIds
+        )
+            ? categoriaIds.filter(
+                Boolean
+            )
+            : [];
+
+
+    if (
+        idsValidos.length ===
+        0
+    ) {
+
+        return true;
+
+    }
+
+
+    const filas =
+        idsValidos.map(
+            categoriaId => ({
+
+                producto_id:
+                    productoId,
+
+                categoria_id:
+                    categoriaId
+
+            })
+        );
+
+
+    const {
+        error: errorInsertar
+    } = await supabaseClient
+        .from("producto_categorias")
+        .insert(
+            filas
+        );
+
+    if (
+        errorInsertar
+    ) {
+
+        throw errorInsertar;
+
+    }
+
+
+    return true;
+
+}
+
+
+// =====================================================
 // CREAR PRODUCTO
 // =====================================================
 
@@ -775,10 +863,6 @@ async function crearProductoSupabase(
 
             activo:
                 datos.activo !== false,
-
-            categoria_id:
-                datos.categoriaId ||
-                null,
 
             personalizable:
                 datos.personalizable === true,

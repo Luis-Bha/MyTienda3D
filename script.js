@@ -581,9 +581,12 @@ function convertirProductoPublico(
         resultado.activo !== false;
 
 
-    resultado.categoriaId =
-        resultado.categoriaId ||
-        null;
+    resultado.categoriaIds =
+        Array.isArray(
+            resultado.categoriaIds
+        )
+            ? resultado.categoriaIds
+            : [];
 
 
     resultado.personalizable =
@@ -979,6 +982,37 @@ function obtenerNombreCategoria(
 }
 
 
+function obtenerNombresCategorias(
+    ids
+) {
+
+    if (
+        !Array.isArray(
+            ids
+        )
+    ) {
+
+        return "";
+
+    }
+
+    return ids
+        .map(
+            id =>
+                obtenerNombreCategoria(
+                    id
+                )
+        )
+        .filter(
+            Boolean
+        )
+        .join(
+            ", "
+        );
+
+}
+
+
 function mostrarFiltroCategorias() {
 
     if (
@@ -1144,12 +1178,20 @@ function obtenerProductosVisibles() {
             }
 
 
-            return String(
-                producto.categoriaId ||
-                ""
-            ) ===
-            String(
-                categoriaSeleccionada
+            return (
+                producto.categoriaIds ||
+                []
+            )
+            .map(
+                id =>
+                    String(
+                        id
+                    )
+            )
+            .includes(
+                String(
+                    categoriaSeleccionada
+                )
             );
 
         }
@@ -1393,8 +1435,8 @@ function mostrarProductos() {
 
 
             const categoria =
-                obtenerNombreCategoria(
-                    producto.categoriaId
+                obtenerNombresCategorias(
+                    producto.categoriaIds
                 );
 
 
@@ -1648,8 +1690,8 @@ function mostrarProducto(
     ) {
 
         const categoria =
-            obtenerNombreCategoria(
-                producto.categoriaId
+            obtenerNombresCategorias(
+                producto.categoriaIds
             );
 
 
@@ -1784,11 +1826,11 @@ function mostrarTamanos() {
         etiqueta.innerHTML = `
 
             <strong>
-                Mediano
+                Predeterminado
             </strong>
 
             <small>
-                Tamaño predeterminado
+                Tamaño único disponible
             </small>
 
         `;
@@ -1850,7 +1892,11 @@ function mostrarTamanos() {
             boton.innerHTML = `
 
                 <strong>
-                    ${tamano.nombre}
+                    ${
+                        id === "mediano"
+                            ? "Predeterminado"
+                            : tamano.nombre
+                    }
                 </strong>
 
                 <small>
