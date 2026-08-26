@@ -1550,13 +1550,18 @@ function mostrarProductos() {
 
                         <strong>
 
-                            Desde
-                            $${formatoPrecio(
-                                obtenerPrecioDesde(
-                                    producto
-                                )
-                            )}
-                            MXN
+                            ${
+                                producto.precioTexto
+
+                                    ? producto.precioTexto
+
+                                    : `Desde $${formatoPrecio(
+                                        obtenerPrecioDesde(
+                                            producto
+                                        )
+                                    )} MXN`
+
+                            }
 
                         </strong>
 

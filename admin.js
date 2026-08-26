@@ -1756,6 +1756,11 @@ function editarModelo(
     );
 
     document.querySelector(
+        "#precio-texto"
+    ).value =
+        producto.precioTexto || "";
+
+    document.querySelector(
         "#medida-x"
     ).value =
         producto.medidasBase?.x || 0;
@@ -2590,6 +2595,14 @@ formularioModelo.addEventListener(
             descripcion,
 
             categoriaIds,
+
+            precioTexto:
+                document.querySelector(
+                    "#precio-texto"
+                )
+                ?.value
+                .trim() ||
+                "",
 
             personalizable:
                 modeloPersonalizable,

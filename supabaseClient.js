@@ -272,7 +272,16 @@ function convertirProductosSupabase(
                         producto.coloresExtra
                     )
                         ? producto.coloresExtra
-                        : []
+                        : [],
+
+
+                // =====================================
+                // PRECIO EN TEXTO LIBRE (opcional)
+                // =====================================
+
+                precioTexto:
+                    producto.precio_texto ||
+                    ""
 
             };
 
@@ -728,7 +737,12 @@ async function actualizarProductoSupabase(
                     datos.imagenes
                 )
                     ? datos.imagenes
-                    : []
+                    : [],
+
+            precio_texto:
+                datos.precioTexto
+                    ?.trim() ||
+                null
 
         })
         .eq(
@@ -872,7 +886,12 @@ async function crearProductoSupabase(
                     datos.imagenes
                 )
                     ? datos.imagenes
-                    : []
+                    : [],
+
+            precio_texto:
+                datos.precioTexto
+                    ?.trim() ||
+                null
 
         })
         .select()

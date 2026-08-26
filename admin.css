@@ -5224,6 +5224,63 @@ select {
 }
 
 
+.precio-texto-campo {
+
+    margin-top: 18px;
+
+}
+
+
+.precio-texto-campo input {
+
+    width: 100%;
+
+    padding: 12px 13px;
+
+    border: 1px solid #dddddd;
+
+    border-radius: 10px;
+
+    background: white;
+
+    color: #171717;
+
+    outline: none;
+
+    font-size: 14px;
+
+}
+
+
+.precio-texto-campo input:focus {
+
+    border-color: #999999;
+
+    box-shadow:
+        0 0 0 3px
+        rgba(
+            0,
+            0,
+            0,
+            .04
+        );
+
+}
+
+
+.precio-texto-campo small {
+
+    display: block;
+
+    margin-top: 6px;
+
+    color: #888888;
+
+    font-size: 12px;
+
+}
+
+
 /* =====================================================
    NOTIFICACIONES (reemplazo de alert())
 ===================================================== */
