@@ -1280,6 +1280,53 @@ function obtenerColoresModelo(
 // MOSTRAR PRODUCTOS
 // =====================================================
 
+function obtenerPrecioDesde(
+    producto
+) {
+
+    const precios =
+        [
+
+            producto
+                ?.precios
+                ?.pequeno,
+
+            producto
+                ?.precios
+                ?.mediano,
+
+            producto
+                ?.precios
+                ?.grande
+
+        ]
+        .map(
+            valor =>
+                Number(
+                    valor
+                ) || 0
+        )
+        .filter(
+            valor =>
+                valor >
+                0
+        );
+
+    if (
+        !precios.length
+    ) {
+
+        return 0;
+
+    }
+
+    return Math.min(
+        ...precios
+    );
+
+}
+
+
 function mostrarProductos() {
 
     if (
@@ -1505,9 +1552,9 @@ function mostrarProductos() {
 
                             Desde
                             $${formatoPrecio(
-                                producto
-                                    ?.precios
-                                    ?.pequeno
+                                obtenerPrecioDesde(
+                                    producto
+                                )
                             )}
                             MXN
 
