@@ -326,6 +326,10 @@ function convertirProductosSupabase(
                         : [],
 
 
+                ocultarColores:
+                    producto.ocultar_colores === true,
+
+
                 // =====================================
                 // PRECIOS DE MAYOREO
                 // =====================================
@@ -551,6 +555,34 @@ async function actualizarEstadoTiendaSupabase(
 // COLORES
 // =====================================================
 
+// Primero los que tienen posición manual y después el resto,
+// del activado más reciente al más antiguo.
+
+function ordenarColores(
+    colores
+) {
+
+    const posicion =
+        color =>
+            color.orden ??
+            Number.MAX_SAFE_INTEGER;
+
+    const fecha =
+        color =>
+            new Date(
+                color.activado_en ||
+                color.creado_en
+            );
+
+    return [...colores].sort(
+        (a, b) =>
+            posicion(a) - posicion(b) ||
+            fecha(b) - fecha(a)
+    );
+
+}
+
+
 async function cargarColoresSupabase() {
 
     const {
@@ -582,7 +614,9 @@ async function cargarColoresSupabase() {
     }
 
 
-    return data || [];
+    return ordenarColores(
+        data || []
+    );
 
 }
 
@@ -834,6 +868,9 @@ async function actualizarProductoSupabase(
             personalizable:
                 datos.personalizable === true,
 
+            ocultar_colores:
+                datos.ocultarColores === true,
+
             imagenes:
                 Array.isArray(
                     datos.imagenes
@@ -988,6 +1025,9 @@ async function crearProductoSupabase(
             personalizable:
                 datos.personalizable === true,
 
+            ocultar_colores:
+                datos.ocultarColores === true,
+
             imagenes:
                 Array.isArray(
                     datos.imagenes
@@ -1021,4 +1061,4 @@ async function crearProductoSupabase(
 
     return data;
 
-}
+}

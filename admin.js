@@ -534,6 +534,7 @@ function mensajeErrorGuardado(
 
     const faltaMigracion =
         [
+            "PGRST202",
             "PGRST204",
             "PGRST205",
             "42P01",
@@ -543,7 +544,7 @@ function mensajeErrorGuardado(
         );
 
     return faltaMigracion
-        ? "Falta ejecutar la migración 018 en Supabase."
+        ? "Falta ejecutar la última migración SQL en Supabase."
         : mensaje;
 
 }
@@ -2294,6 +2295,11 @@ function editarModelo(
             producto.supabaseId
         ] || "";
 
+    document.querySelector(
+        "#ocultar-colores"
+    ).checked =
+        producto.ocultarColores === true;
+
     actualizarBotonPersonalizable();
 
     actualizarMedidas();
@@ -3690,6 +3696,12 @@ formularioModelo.addEventListener(
                     ...imagenesEditor
                 ],
 
+            ocultarColores:
+                document.querySelector(
+                    "#ocultar-colores"
+                ).checked,
+
+
             preciosMayoreo:
                 obtenerBloquesParaGuardar(),
 
@@ -4318,187 +4330,740 @@ function mostrarImagenesEditor() {
 // COLORES
 // =====================================================
 
+let coloresAdmin = [];
+
+const coloresSeleccionados =
+    new Set();
+
+const botonSubirColores =
+    document.querySelector(
+        "#subir-colores"
+    );
+
+const botonBajarColores =
+    document.querySelector(
+        "#bajar-colores"
+    );
+
+const botonOrdenAutomatico =
+    document.querySelector(
+        "#orden-automatico-colores"
+    );
+
+
 async function cargarColoresAdmin() {
 
-    try {
+    const {
+        data,
+        error
+    } =
+        await supabaseClient
+            .from(
+                "colores"
+            )
+            .select("*");
 
-        const datos =
-            await cargarColoresSupabase();
-
-        mostrarColoresUniversales(
-            datos
-        );
-
-    } catch (error) {
+    if (error) {
 
         console.error(
             "Error cargando colores:",
             error
         );
 
-    }
-
-}
-
-
-function mostrarColoresUniversales(
-    colores
-) {
-
-    const contenedor =
-        document.querySelector(
-            "#colores-universales"
+        mostrarToast(
+            "No se pudieron cargar los colores.",
+            "error"
         );
-
-    if (!contenedor) {
 
         return;
 
     }
 
-    contenedor.innerHTML =
-        "";
+    coloresAdmin =
+        data;
 
-    colores
+    mostrarColoresAdmin();
+
+}
+
+
+function obtenerColoresActivos() {
+
+    return ordenarColores(
+        coloresAdmin.filter(
+            color =>
+                color.activo
+        )
+    );
+
+}
+
+
+function obtenerColoresDesactivados() {
+
+    const fecha =
+        color =>
+            new Date(
+                color.desactivado_en ||
+                color.creado_en
+            );
+
+    return coloresAdmin
         .filter(
             color =>
-                color.es_universal
+                !color.activo
         )
-        .forEach(
-            color => {
-
-                const elemento =
-                    document.createElement(
-                        "div"
-                    );
-
-                elemento.className =
-                    "admin-color";
-
-                elemento.classList.toggle(
-                    "activo",
-                    color.activo
-                );
-
-                elemento.classList.toggle(
-                    "desactivado",
-                    !color.activo
-                );
-
-                elemento.innerHTML = `
-
-                    <span
-                        class="admin-color-circulo"
-                        style="background:${color.codigo}"
-                    ></span>
-
-                    <span class="admin-color-nombre">
-
-                        ${color.nombre}
-
-                    </span>
-
-                    <span class="admin-color-estado">
-
-                        ${
-                            color.activo
-                                ? "Activo"
-                                : "Desactivado"
-                        }
-
-                    </span>
-
-                `;
-
-                elemento.addEventListener(
-                    "click",
-                    async () => {
-
-                        try {
-
-                            const {
-                                error
-                            } =
-                                await supabaseClient
-                                    .from(
-                                        "colores"
-                                    )
-                                    .update({
-
-                                        activo:
-                                            !color.activo
-
-                                    })
-                                    .eq(
-                                        "id",
-                                        color.id
-                                    );
-
-                            if (
-                                error
-                            ) {
-
-                                throw error;
-
-                            }
-
-                            color.activo =
-                                !color.activo;
-
-                            elemento.classList.toggle(
-                                "activo",
-                                color.activo
-                            );
-
-                            elemento.classList.toggle(
-                                "desactivado",
-                                !color.activo
-                            );
-
-                            const estado =
-                                elemento.querySelector(
-                                    ".admin-color-estado"
-                                );
-
-                            if (estado) {
-
-                                estado.textContent =
-                                    color.activo
-                                        ? "Activo"
-                                        : "Desactivado";
-
-                            }
-
-                        } catch (error) {
-
-                            console.error(
-                                "Error actualizando color:",
-                                error
-                            );
-
-                            mostrarToast(
-            "No se pudo actualizar el color.",
-            "error"
-        );
-
-                        }
-
-                    }
-                );
-
-                contenedor.appendChild(
-                    elemento
-                );
-
-            }
+        .sort(
+            (a, b) =>
+                fecha(b) - fecha(a)
         );
 
 }
 
 
+function mostrarColoresAdmin() {
+
+    const activos =
+        obtenerColoresActivos();
+
+    const desactivados =
+        obtenerColoresDesactivados();
+
+    // Solo se pueden seleccionar los activos.
+
+    const idsActivos =
+        new Set(
+            activos.map(
+                color =>
+                    color.id
+            )
+        );
+
+    coloresSeleccionados.forEach(
+        id => {
+
+            if (!idsActivos.has(id)) {
+                coloresSeleccionados.delete(id);
+            }
+
+        }
+    );
+
+    mostrarGrupoColores(
+        "#colores-activos",
+        activos,
+        "No hay colores activos."
+    );
+
+    mostrarGrupoColores(
+        "#colores-desactivados",
+        desactivados,
+        "No hay colores desactivados."
+    );
+
+    document.querySelector(
+        "#total-colores-activos"
+    ).textContent =
+        activos.length;
+
+    document.querySelector(
+        "#total-colores-desactivados"
+    ).textContent =
+        desactivados.length;
+
+    actualizarControlesOrden();
+
+}
+
+
+function mostrarGrupoColores(
+    selector,
+    colores,
+    mensajeVacio
+) {
+
+    const contenedor =
+        document.querySelector(
+            selector
+        );
+
+    contenedor.innerHTML =
+        "";
+
+    if (!colores.length) {
+
+        const vacio =
+            document.createElement(
+                "p"
+            );
+
+        vacio.className =
+            "ayuda";
+
+        vacio.textContent =
+            mensajeVacio;
+
+        contenedor.appendChild(
+            vacio
+        );
+
+        return;
+
+    }
+
+    colores.forEach(
+        color => {
+
+            contenedor.appendChild(
+                crearTarjetaColor(
+                    color
+                )
+            );
+
+        }
+    );
+
+}
+
+
+function crearTarjetaColor(
+    color
+) {
+
+    const tarjeta =
+        document.createElement(
+            "div"
+        );
+
+    tarjeta.className =
+        `admin-color ${color.activo ? "activo" : "desactivado"}`;
+
+    tarjeta.innerHTML = `
+        <label class="admin-color-datos">
+            ${
+                color.activo
+                    ? `<input type="checkbox">`
+                    : ""
+            }
+            <span class="admin-color-circulo"></span>
+            <span class="admin-color-nombre"></span>
+        </label>
+        <span class="admin-color-estado">
+            ${color.activo ? "Activado" : "Desactivado"}
+        </span>
+        <div class="admin-color-acciones">
+            <button
+                type="button"
+                class="boton-secundario cambiar-color"
+            >
+                ${color.activo ? "Desactivar" : "Activar"}
+            </button>
+            <button
+                type="button"
+                class="boton-secundario boton-eliminar eliminar-color"
+            >
+                Eliminar
+            </button>
+        </div>
+    `;
+
+    tarjeta.querySelector(
+        ".admin-color-circulo"
+    ).style.background =
+        color.codigo;
+
+    tarjeta.querySelector(
+        ".admin-color-nombre"
+    ).textContent =
+        color.nombre;
+
+    const casilla =
+        tarjeta.querySelector(
+            "input"
+        );
+
+    if (casilla) {
+
+        casilla.checked =
+            coloresSeleccionados.has(
+                color.id
+            );
+
+        tarjeta.classList.toggle(
+            "seleccionado",
+            casilla.checked
+        );
+
+        casilla.addEventListener(
+            "change",
+            () => {
+
+                if (casilla.checked) {
+
+                    coloresSeleccionados.add(
+                        color.id
+                    );
+
+                } else {
+
+                    coloresSeleccionados.delete(
+                        color.id
+                    );
+
+                }
+
+                tarjeta.classList.toggle(
+                    "seleccionado",
+                    casilla.checked
+                );
+
+                actualizarControlesOrden();
+
+            }
+        );
+
+    }
+
+    const botones =
+        tarjeta.querySelectorAll(
+            "button"
+        );
+
+    const ejecutar =
+        async accion => {
+
+            botones.forEach(
+                boton =>
+                    boton.disabled = true
+            );
+
+            await accion(
+                color
+            );
+
+            botones.forEach(
+                boton =>
+                    boton.disabled = false
+            );
+
+        };
+
+    tarjeta
+        .querySelector(
+            ".cambiar-color"
+        )
+        .addEventListener(
+            "click",
+            () => ejecutar(cambiarEstadoColor)
+        );
+
+    tarjeta
+        .querySelector(
+            ".eliminar-color"
+        )
+        .addEventListener(
+            "click",
+            () => ejecutar(eliminarColor)
+        );
+
+    return tarjeta;
+
+}
+
+
+async function cambiarEstadoColor(
+    color
+) {
+
+    const {
+        data,
+        error
+    } =
+        await supabaseClient
+            .from(
+                "colores"
+            )
+            .update({
+                activo:
+                    !color.activo
+            })
+            .eq(
+                "id",
+                color.id
+            )
+            .select()
+            .single();
+
+    if (error) {
+
+        console.error(
+            "Error actualizando color:",
+            error
+        );
+
+        mostrarToast(
+            "No se pudo actualizar el color.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    // La base de datos devuelve la fecha del cambio.
+
+    coloresAdmin =
+        coloresAdmin.map(
+            item =>
+                item.id === data.id
+                    ? data
+                    : item
+        );
+
+    mostrarColoresAdmin();
+
+}
+
+
+async function eliminarColor(
+    color
+) {
+
+    if (
+        !confirm(
+            `¿Eliminar el color "${color.nombre}"? Dejará de aparecer en todos los modelos y no se puede deshacer.`
+        )
+    ) {
+        return;
+    }
+
+    const {
+        error
+    } =
+        await supabaseClient
+            .from(
+                "colores"
+            )
+            .delete()
+            .eq(
+                "id",
+                color.id
+            )
+            .select("id")
+            .single();
+
+    if (error) {
+
+        console.error(
+            "Error eliminando color:",
+            error
+        );
+
+        mostrarToast(
+            "No se pudo eliminar el color.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    coloresAdmin =
+        coloresAdmin.filter(
+            item =>
+                item.id !== color.id
+        );
+
+    mostrarColoresAdmin();
+
+    mostrarToast(
+        "Color eliminado.",
+        "exito"
+    );
+
+}
+
+
+// =====================================================
+// ORDEN DE LOS COLORES ACTIVOS
+// =====================================================
+
+function actualizarControlesOrden() {
+
+    const seleccion =
+        obtenerColoresActivos()
+            .map(
+                color =>
+                    coloresSeleccionados.has(
+                        color.id
+                    )
+            );
+
+    const total =
+        coloresSeleccionados.size;
+
+    document.querySelector(
+        "#colores-seleccionados"
+    ).textContent =
+        total === 0
+            ? "Selecciona uno o varios colores para moverlos."
+            : `${total} ${total === 1 ? "seleccionado" : "seleccionados"}`;
+
+    // Se puede subir si hay uno sin seleccionar por encima,
+    // y bajar si hay uno sin seleccionar por debajo.
+
+    botonSubirColores.disabled =
+        !seleccion.some(
+            (marcado, i) =>
+                marcado &&
+                i > 0 &&
+                !seleccion[i - 1]
+        );
+
+    botonBajarColores.disabled =
+        !seleccion.some(
+            (marcado, i) =>
+                marcado &&
+                i < seleccion.length - 1 &&
+                !seleccion[i + 1]
+        );
+
+    botonOrdenAutomatico.classList.toggle(
+        "oculto",
+        !tieneOrdenManual()
+    );
+
+}
+
+
+function tieneOrdenManual() {
+
+    return coloresAdmin.some(
+        color =>
+            color.activo &&
+            color.orden != null
+    );
+
+}
+
+
+// direccion: -1 sube, 1 baja. La selección se mueve junta.
+
+function moverColores(
+    direccion
+) {
+
+    const lista =
+        obtenerColoresActivos();
+
+    const marcado =
+        i =>
+            Boolean(lista[i]) &&
+            coloresSeleccionados.has(
+                lista[i].id
+            );
+
+    const indices =
+        [...lista.keys()];
+
+    if (direccion === 1) {
+        indices.reverse();
+    }
+
+    indices.forEach(
+        i => {
+
+            const destino =
+                i + direccion;
+
+            if (
+                marcado(i) &&
+                lista[destino] &&
+                !marcado(destino)
+            ) {
+
+                [lista[i], lista[destino]] =
+                    [lista[destino], lista[i]];
+
+            }
+
+        }
+    );
+
+    lista.forEach(
+        (color, i) => {
+
+            color.orden =
+                i + 1;
+
+        }
+    );
+
+    mostrarColoresAdmin();
+
+    guardarOrdenColores();
+
+}
+
+
+let guardandoOrden = false;
+
+let ordenPendiente = false;
+
+
+// Si se hacen varios movimientos seguidos, se guardan uno tras
+// otro y el último orden siempre es el que queda.
+
+async function guardarOrdenColores() {
+
+    ordenPendiente =
+        true;
+
+    if (guardandoOrden) {
+        return;
+    }
+
+    guardandoOrden =
+        true;
+
+    while (ordenPendiente) {
+
+        ordenPendiente =
+            false;
+
+        const manual =
+            tieneOrdenManual();
+
+        const {
+            error
+        } =
+            manual
+                ? await supabaseClient.rpc(
+                    "guardar_orden_colores",
+                    {
+                        ids:
+                            obtenerColoresActivos()
+                                .map(
+                                    color =>
+                                        color.id
+                                )
+                    }
+                )
+                : await supabaseClient
+                    .from(
+                        "colores"
+                    )
+                    .update({
+                        orden:
+                            null
+                    })
+                    .not(
+                        "orden",
+                        "is",
+                        null
+                    );
+
+        if (error) {
+
+            console.error(
+                "Error guardando el orden:",
+                error
+            );
+
+            mostrarToast(
+                mensajeErrorGuardado(
+                    error,
+                    "No se pudo guardar el orden de los colores."
+                ),
+                "error"
+            );
+
+            ordenPendiente =
+                false;
+
+            await cargarColoresAdmin();
+
+        }
+
+    }
+
+    guardandoOrden =
+        false;
+
+}
+
+
+botonSubirColores.addEventListener(
+    "click",
+    () => moverColores(-1)
+);
+
+botonBajarColores.addEventListener(
+    "click",
+    () => moverColores(1)
+);
+
+botonOrdenAutomatico.addEventListener(
+    "click",
+    () => {
+
+        if (
+            !confirm(
+                "¿Quitar tu orden personalizado? Los colores se ordenarán del activado más reciente al más antiguo."
+            )
+        ) {
+            return;
+        }
+
+        coloresAdmin.forEach(
+            color => {
+
+                color.orden =
+                    null;
+
+            }
+        );
+
+        mostrarColoresAdmin();
+
+        guardarOrdenColores();
+
+    }
+);
+
+
 // =====================================================
 // COLOR UNIVERSAL
 // =====================================================
+
+// Mismo nombre o mismo código, sin importar mayúsculas ni acentos.
+
+function buscarColorRepetido(
+    nombre,
+    codigo
+) {
+
+    const simplificar =
+        texto =>
+            texto
+                .trim()
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(
+                    /[\u0300-\u036f]/g,
+                    ""
+                );
+
+    return coloresAdmin.find(
+        color =>
+            simplificar(color.nombre) ===
+                simplificar(nombre) ||
+            simplificar(color.codigo) ===
+                simplificar(codigo)
+    );
+
+}
+
 
 const agregarColorUniversal =
     document.querySelector(
@@ -4538,6 +5103,25 @@ if (agregarColorUniversal) {
             "Código HEX inválido.",
             "advertencia"
         );
+
+                return;
+
+            }
+
+            const repetido =
+                buscarColorRepetido(
+                    nombre,
+                    codigo
+                );
+
+            if (repetido) {
+
+                mostrarToast(
+                    repetido.activo
+                        ? `Ya tienes ese color: "${repetido.nombre}".`
+                        : `Ya tienes ese color: "${repetido.nombre}". Está desactivado, puedes activarlo.`,
+                    "advertencia"
+                );
 
                 return;
 

@@ -1239,6 +1239,38 @@
 
 
 
+                    <!-- COLORES DEL MODELO -->
+
+                    <div class="seccion">
+
+                        <h3>
+                            Colores
+                        </h3>
+
+                        <label class="opcion-casilla">
+
+                            <input
+                                id="ocultar-colores"
+                                type="checkbox"
+                            >
+
+                            <span>
+
+                                <strong>
+                                    Ocultar colores disponibles
+                                </strong>
+
+                                <small>
+                                    El cliente no verá la sección de colores en este modelo.
+                                </small>
+
+                            </span>
+
+                        </label>
+
+                    </div>
+
+
                     <!-- ACCIONES -->
 
                     <div class="acciones-editor">
@@ -1387,9 +1419,73 @@
                 </div>
 
 
+                <div class="colores-grupo-titulo">
+
+                    <h3>
+                        Colores activos
+                        <span id="total-colores-activos"></span>
+                    </h3>
+
+                    <button
+                        id="orden-automatico-colores"
+                        type="button"
+                        class="boton-secundario oculto"
+                    >
+                        Volver al orden automático
+                    </button>
+
+                </div>
+
+
+                <div class="colores-orden">
+
+                    <span
+                        id="colores-seleccionados"
+                        aria-live="polite"
+                    ></span>
+
+                    <div>
+
+                        <button
+                            id="subir-colores"
+                            type="button"
+                            class="boton-secundario"
+                        >
+                            ↑ Subir
+                        </button>
+
+                        <button
+                            id="bajar-colores"
+                            type="button"
+                            class="boton-secundario"
+                        >
+                            ↓ Bajar
+                        </button>
+
+                    </div>
+
+                </div>
+
+
                 <div
-                    id="colores-universales"
-                    class="colores-universales"
+                    id="colores-activos"
+                    class="colores-lista"
+                ></div>
+
+
+                <div class="colores-grupo-titulo">
+
+                    <h3>
+                        Colores desactivados
+                        <span id="total-colores-desactivados"></span>
+                    </h3>
+
+                </div>
+
+
+                <div
+                    id="colores-desactivados"
+                    class="colores-lista"
                 ></div>
 
             </div>
@@ -1825,4 +1921,4 @@
 
 </body>
 
-</html>
+</html>

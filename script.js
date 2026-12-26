@@ -1212,7 +1212,15 @@ function obtenerProductosVisibles() {
 // COLORES DISPONIBLES
 // =====================================================
 
-function obtenerColoresDisponibles() {
+function obtenerColoresDisponibles(
+    producto
+) {
+
+    if (
+        producto?.ocultarColores
+    ) {
+        return [];
+    }
 
     return (
         configuracion
@@ -1896,7 +1904,9 @@ function mostrarProducto(
 
 
     const colores =
-        obtenerColoresDisponibles();
+        obtenerColoresDisponibles(
+            productoActual
+        );
 
 
     colorActual =
@@ -2272,12 +2282,23 @@ function mostrarColores() {
     }
 
 
+    // Si el modelo oculta los colores, la sección completa
+    // desaparece y el pedido no menciona ningún color.
+
+    document.querySelector(
+        "#detalle-colores-seccion"
+    ).hidden =
+        productoActual.ocultarColores === true;
+
+
     detalleColores.innerHTML =
         "";
 
 
     const colores =
-        obtenerColoresDisponibles();
+        obtenerColoresDisponibles(
+            productoActual
+        );
 
 
     if (
@@ -2889,7 +2910,11 @@ if (
                 `Hola, quiero preguntar sobre la disponibilidad de este modelo:\n\n` +
                 `Modelo: ${nombre}\n` +
                 `Tamaño: ${tamano}\n` +
-                `Color: ${color}\n` +
+                (
+                    productoActual.ocultarColores
+                        ? ""
+                        : `Color: ${color}\n`
+                ) +
                 `Cantidad: ${cantidad}\n` +
                 `Precio por pieza: $${formatoPrecio(precioActual)} MXN\n` +
                 `Subtotal aproximado: $${formatoPrecio(subtotal)} MXN\n` +
@@ -3384,7 +3409,22 @@ async function iniciarTienda() {
 
     mostrarProductos();
 
+    // Si ya había un modelo abierto con datos guardados,
+    // se actualiza con los colores recién cargados.
+
+    if (
+        productoActual
+    ) {
+
+        productoActual =
+            productos[productoActual.id] ||
+            productoActual;
+
+        mostrarColores();
+
+    }
+
 }
 
 
-iniciarTienda();
+iniciarTienda();
