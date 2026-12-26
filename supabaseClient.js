@@ -48,6 +48,69 @@ async function cargarProductosSupabase() {
 }
 
 
+// Deja los bloques de mayoreo limpios y ordenados:
+// [{ desde: 5, precios: { pequeno: 0, mediano: 85, grande: 0 } }]
+// Un precio en 0 significa "sin precio de mayoreo en ese tamaño".
+
+function normalizarPreciosMayoreo(
+    bloques
+) {
+
+    if (
+        !Array.isArray(
+            bloques
+        )
+    ) {
+
+        return [];
+
+    }
+
+
+    return bloques
+        .map(
+            bloque => ({
+
+                desde:
+                    Math.floor(
+                        Number(
+                            bloque?.desde
+                        )
+                    ) || 0,
+
+                precios: {
+
+                    pequeno:
+                        Number(
+                            bloque?.precios?.pequeno
+                        ) || 0,
+
+                    mediano:
+                        Number(
+                            bloque?.precios?.mediano
+                        ) || 0,
+
+                    grande:
+                        Number(
+                            bloque?.precios?.grande
+                        ) || 0
+
+                }
+
+            })
+        )
+        .filter(
+            bloque =>
+                bloque.desde >= 2
+        )
+        .sort(
+            (a, b) =>
+                a.desde - b.desde
+        );
+
+}
+
+
 function convertirProductosSupabase(
     productos
 ) {
@@ -264,15 +327,13 @@ function convertirProductosSupabase(
 
 
                 // =====================================
-                // COLORES EXCLUSIVOS
+                // PRECIOS DE MAYOREO
                 // =====================================
 
-                coloresExtra:
-                    Array.isArray(
-                        producto.coloresExtra
-                    )
-                        ? producto.coloresExtra
-                        : [],
+                preciosMayoreo:
+                    normalizarPreciosMayoreo(
+                        producto.precios_mayoreo
+                    ),
 
 
                 // =====================================
@@ -367,10 +428,9 @@ function convertirConfiguracionSupabase(
         },
 
 
-        precioPorGramo:
-            Number(
-                config.precio_por_gramo
-            ) || 0.80
+        // Si la columna todavía no existe, la tienda sigue activa.
+        tiendaActiva:
+            config.tienda_activa !== false
 
     };
 
@@ -414,11 +474,51 @@ async function guardarConfiguracionSupabase(
                         ?.z
                 ) || 18,
 
-            precio_por_gramo:
-                Number(
-                    configuracion
-                        ?.precioPorGramo
-                ) || 0.80,
+            actualizado_en:
+                new Date()
+                    .toISOString()
+
+        })
+        .eq(
+            "id",
+            1
+        )
+        .select("id")
+        .single();
+
+
+    if (
+        error
+    ) {
+
+        throw error;
+
+    }
+
+
+    return true;
+
+}
+
+
+// =====================================================
+// ESTADO DE LA TIENDA (suspender / reactivar)
+// =====================================================
+
+async function actualizarEstadoTiendaSupabase(
+    activa
+) {
+
+    const {
+        error
+    } = await supabaseClient
+        .from(
+            "configuracion_tienda"
+        )
+        .update({
+
+            tienda_activa:
+                activa === true,
 
             actualizado_en:
                 new Date()
@@ -428,7 +528,9 @@ async function guardarConfiguracionSupabase(
         .eq(
             "id",
             1
-        );
+        )
+        .select("id")
+        .single();
 
 
     if (
@@ -742,7 +844,12 @@ async function actualizarProductoSupabase(
             precio_texto:
                 datos.precioTexto
                     ?.trim() ||
-                null
+                null,
+
+            precios_mayoreo:
+                normalizarPreciosMayoreo(
+                    datos.preciosMayoreo
+                )
 
         })
         .eq(
@@ -891,7 +998,12 @@ async function crearProductoSupabase(
             precio_texto:
                 datos.precioTexto
                     ?.trim() ||
-                null
+                null,
+
+            precios_mayoreo:
+                normalizarPreciosMayoreo(
+                    datos.preciosMayoreo
+                )
 
         })
         .select()
@@ -909,4 +1021,4 @@ async function crearProductoSupabase(
 
     return data;
 
-}
+}

@@ -1951,6 +1951,9 @@ select {
     display:
         flex;
 
+    flex-wrap:
+        wrap;
+
     gap:
         10px;
 
@@ -2526,7 +2529,7 @@ select {
     grid-template-columns:
         repeat(
             3,
-            1fr
+            minmax(0, 1fr)
         );
 
     gap:
@@ -2981,133 +2984,6 @@ select {
 
 
 /* =====================================================
-   COLORES EXCLUSIVOS
-===================================================== */
-
-.colores-editor {
-
-    display:
-        grid;
-
-    grid-template-columns:
-        repeat(
-            auto-fit,
-            minmax(
-                200px,
-                1fr
-            )
-        );
-
-    gap:
-        10px;
-
-}
-
-
-.color-editor {
-
-    display:
-        flex;
-
-    align-items:
-        center;
-
-    gap:
-        10px;
-
-    min-height:
-        56px;
-
-    padding:
-        8px 12px;
-
-    border:
-        1px solid #e4e4e4;
-
-    border-radius:
-        12px;
-
-    background:
-        #fafafa;
-
-}
-
-
-.color-preview {
-
-    width:
-        30px;
-
-    height:
-        30px;
-
-    flex:
-        0 0 30px;
-
-    border-radius:
-        8px;
-
-    border:
-        2px solid #171717;
-
-}
-
-
-.color-nombre {
-
-    flex:
-        1;
-
-    font-size:
-        13px;
-
-    font-weight:
-        600;
-
-}
-
-
-.color-tipo {
-
-    color:
-        #999999;
-
-    font-size:
-        10px;
-
-}
-
-
-.eliminar-color {
-
-    width:
-        30px;
-
-    height:
-        30px;
-
-    border:
-        none;
-
-    border-radius:
-        8px;
-
-    background:
-        #eeeeee;
-
-    color:
-        #777777;
-
-    cursor:
-        pointer;
-
-    font-size:
-        18px;
-
-}
-
-
-/* =====================================================
    EDITOR
 ===================================================== */
 
@@ -3332,68 +3208,6 @@ select {
 }
 
 
-.paleta {
-
-    display:
-        grid;
-
-    grid-template-columns:
-        repeat(
-            6,
-            1fr
-        );
-
-    gap:
-        10px;
-
-    margin:
-        25px 0;
-
-}
-
-
-.paleta-color {
-
-    aspect-ratio:
-        1;
-
-    min-height:
-        70px;
-
-    border:
-        2px solid #171717;
-
-    outline:
-        1px solid #dddddd;
-
-    border-radius:
-        14px;
-
-    cursor:
-        pointer;
-
-}
-
-
-.color-personalizado {
-
-    padding-top:
-        25px;
-
-    border-top:
-        1px solid #eeeeee;
-
-}
-
-
-.color-personalizado h3 {
-
-    margin-bottom:
-        18px;
-
-}
-
-
 /* =====================================================
    RESPONSIVE
 ===================================================== */
@@ -3518,15 +3332,6 @@ select {
     }
 
 
-    .paleta {
-
-        grid-template-columns:
-            repeat(
-                4,
-                1fr
-            );
-
-    }
 
 }
 
@@ -3607,15 +3412,6 @@ select {
     }
 
 
-    .paleta {
-
-        grid-template-columns:
-            repeat(
-                3,
-                1fr
-            );
-
-    }
 
 
     .detalle-pedido-admin {
@@ -3786,12 +3582,6 @@ select {
 
 
     .colores-universales,
-    .colores-editor {
-
-        grid-template-columns:
-            repeat(auto-fill, minmax(120px, 1fr));
-
-    }
 
 
     .imagenes-editor {
@@ -3809,12 +3599,6 @@ select {
     }
 
 
-    .paleta {
-
-        grid-template-columns:
-            repeat(4, 1fr);
-
-    }
 
 }
 
@@ -5445,6 +5229,228 @@ select {
 
         max-width: none;
 
+    }
+
+}
+
+
+/* =====================================================
+   VALORES DE COSTO
+===================================================== */
+
+.valores-costo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 45px;
+    margin-bottom: 12px;
+}
+
+.valores-costo .campo {
+    max-width: 320px;
+}
+
+.valores-costo .precio-gramo-control span {
+    white-space: nowrap;
+}
+
+.valores-costo .campo small {
+    display: block;
+    margin-top: 7px;
+}
+
+
+/* =====================================================
+   ESTADO DE LA TIENDA
+===================================================== */
+
+.estado-tienda {
+    margin-bottom: 0;
+}
+
+.aviso-tienda-suspendida {
+    margin-bottom: 25px;
+    padding: 14px 18px;
+    border: 1px solid #fde68a;
+    border-radius: 12px;
+    background: #fffbeb;
+    color: #92400e;
+    font-size: 13px;
+}
+
+
+/* =====================================================
+   PRECIO DE VENTA ESTIMADO
+===================================================== */
+
+.calculo-venta {
+    margin-top: 20px;
+    padding: 20px;
+    border: 1px dashed #cccccc;
+    border-radius: 15px;
+    background: #fafafa;
+}
+
+.calculo-venta-titulo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.calculo-venta-titulo span {
+    color: #777777;
+    font-size: 12px;
+}
+
+.calculo-venta-tamanos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.calculo-venta-tamanos span,
+.calculo-venta-tamanos strong,
+.calculo-venta-tamanos small {
+    display: block;
+}
+
+.calculo-venta-tamanos span {
+    color: #555555;
+    font-size: 13px;
+}
+
+.calculo-venta-tamanos strong {
+    margin: 3px 0;
+    font-size: 20px;
+}
+
+.calculo-venta-tamanos small {
+    color: #777777;
+    font-size: 12px;
+}
+
+
+/* =====================================================
+   PRECIOS DE MAYOREO
+===================================================== */
+
+.mayoreo-editor {
+    display: grid;
+    gap: 10px;
+}
+
+.mayoreo-fila {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 15px 18px;
+    border: 1px solid #e7e7e7;
+    border-radius: 12px;
+    background: white;
+}
+
+.mayoreo-base {
+    background: #fafafa;
+}
+
+.mayoreo-rango {
+    flex: 0 0 150px;
+}
+
+.mayoreo-precios {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.mayoreo-precios > * {
+    flex: 1 1 110px;
+    max-width: 200px;
+}
+
+.mayoreo-fila label {
+    display: block;
+    color: #555555;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.mayoreo-fila small {
+    display: block;
+    margin-top: 6px;
+    color: #777777;
+    font-size: 12px;
+}
+
+.mayoreo-base strong {
+    display: block;
+    margin-top: 4px;
+    font-size: 15px;
+}
+
+.mayoreo-base .mayoreo-rango strong {
+    margin-top: 0;
+}
+
+.mayoreo-fila input {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    padding: 11px 12px;
+    border: 1px solid #dddddd;
+    border-radius: 10px;
+    outline: none;
+    background: white;
+    color: #171717;
+    font-size: 14px;
+}
+
+.mayoreo-fila input:focus {
+    border-color: #999999;
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, .04);
+}
+
+.mayoreo-eliminar {
+    flex: 0 0 40px;
+    height: 40px;
+    margin-top: 20px;
+    border: 1px solid #dddddd;
+    border-radius: 10px;
+    background: white;
+    color: #b91c1c;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.mayoreo-eliminar:hover {
+    background: #fff1f2;
+}
+
+.boton-enlace {
+    display: inline-flex;
+    align-items: center;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+@media (max-width: 560px) {
+
+    .mayoreo-fila {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .mayoreo-rango {
+        flex: 1 1 auto;
+    }
+
+    .mayoreo-precios {
+        flex: 1 1 100%;
+        order: 3;
     }
 
 }

@@ -145,7 +145,7 @@ const CONFIG_DEFAULT = {
         z: 18
     },
 
-    precioPorGramo: 0.80
+    tiendaActiva: true
 
 };
 
@@ -164,14 +164,18 @@ let categorias = [];
 
 let productoEditando = null;
 
-let coloresEditor = [];
+let bloquesMayoreo = [];
+
+// Datos exclusivos del administrador. No se guardan en
+// localStorage porque la tienda pública usa el mismo.
+
+let costosTienda = null;
+
+let enlacesModelos = {};
 
 let imagenesEditor = [];
 
 let modeloPersonalizable = false;
-
-let accionColor = null;
-
 
 // =====================================================
 // ELEMENTOS
@@ -190,16 +194,6 @@ const editor =
 const formularioModelo =
     document.querySelector(
         "#formulario-modelo"
-    );
-
-const modalColor =
-    document.querySelector(
-        "#modal-color"
-    );
-
-const paleta =
-    document.querySelector(
-        "#paleta"
     );
 
 const listaCategorias =
@@ -272,6 +266,9 @@ function cargarConfiguracion() {
                 guardada
             );
 
+        // El costo ya no se guarda junto a los datos públicos.
+        delete datos.precioPorGramo;
+
         return {
 
             ...structuredClone(
@@ -340,6 +337,8 @@ async function cargarConfiguracionDesdeSupabase() {
 
         cargarValoresConfiguracion();
 
+        mostrarEstadoTienda();
+
     } catch (error) {
 
         console.error(
@@ -353,6 +352,39 @@ async function cargarConfiguracionDesdeSupabase() {
 
 
 async function guardarConfiguracion() {
+
+    const textoCosto =
+        document.querySelector(
+            "#costo-impresion"
+        ).value.trim();
+
+    const costoImpresion =
+        Number(
+            textoCosto
+        );
+
+    const multiplicadorVenta =
+        Number(
+            document.querySelector(
+                "#multiplicador-venta"
+            ).value
+        );
+
+    if (
+        textoCosto === "" ||
+        !(costoImpresion >= 0) ||
+        !(multiplicadorVenta > 0)
+    ) {
+
+        mostrarToast(
+            "Escribe el costo de impresión y un multiplicador mayor a 0.",
+            "advertencia"
+        );
+
+        return;
+
+    }
+
 
     configuracion.limites = {
 
@@ -379,17 +411,12 @@ async function guardarConfiguracion() {
 
     };
 
-    configuracion.precioPorGramo =
-        Math.max(
-            0,
-            Number(
-                document.querySelector(
-                    "#precio-gramo"
-                )?.value
-            ) || 0
-        );
-
     try {
+
+        await guardarCostosTienda({
+            costoImpresion,
+            multiplicadorVenta
+        });
 
         await guardarConfiguracionSupabase(
             configuracion
@@ -397,7 +424,9 @@ async function guardarConfiguracion() {
 
         guardarConfiguracionLocal();
 
-        actualizarPreciosPorPeso();
+        actualizarCalculoVenta();
+
+        actualizarAdvertencia();
 
         mostrarToast(
             "Configuración guardada correctamente.",
@@ -412,7 +441,10 @@ async function guardarConfiguracion() {
         );
 
         mostrarToast(
-            "No se pudo guardar la configuración.",
+            mensajeErrorGuardado(
+                error,
+                "No se pudo guardar la configuración."
+            ),
             "error"
         );
 
@@ -438,9 +470,14 @@ function cargarValoresConfiguracion() {
             "#limite-z"
         );
 
-    const precioPorGramo =
+    const costoImpresion =
         document.querySelector(
-            "#precio-gramo"
+            "#costo-impresion"
+        );
+
+    const multiplicadorVenta =
+        document.querySelector(
+            "#multiplicador-venta"
         );
 
     if (limiteX) {
@@ -464,12 +501,406 @@ function cargarValoresConfiguracion() {
 
     }
 
-    if (precioPorGramo) {
+    // Si no se pudieron leer los costos, los campos quedan
+    // vacíos para no guardar encima un valor equivocado.
 
-        precioPorGramo.value =
-            configuracion.precioPorGramo;
+    if (costoImpresion && costosTienda) {
+
+        costoImpresion.value =
+            costosTienda.costoImpresion;
 
     }
+
+    if (multiplicadorVenta && costosTienda) {
+
+        multiplicadorVenta.value =
+            costosTienda.multiplicadorVenta;
+
+    }
+
+}
+
+
+// =====================================================
+// COSTOS (SOLO ADMINISTRADOR)
+// =====================================================
+
+function mensajeErrorGuardado(
+    error,
+    mensaje
+) {
+
+    // Columna o tabla inexistente: falta ejecutar el SQL.
+
+    const faltaMigracion =
+        [
+            "PGRST204",
+            "PGRST205",
+            "42P01",
+            "42703"
+        ].includes(
+            error?.code
+        );
+
+    return faltaMigracion
+        ? "Falta ejecutar la migración 018 en Supabase."
+        : mensaje;
+
+}
+
+
+async function cargarCostosTienda() {
+
+    const {
+        data,
+        error
+    } =
+        await supabaseClient
+            .from(
+                "configuracion_privada"
+            )
+            .select(
+                "costo_impresion, multiplicador_venta"
+            )
+            .eq(
+                "id",
+                1
+            )
+            .maybeSingle();
+
+    if (
+        error ||
+        !data
+    ) {
+
+        console.error(
+            "Error cargando costos:",
+            error
+        );
+
+        mostrarToast(
+            mensajeErrorGuardado(
+                error,
+                "No se pudo cargar el costo de impresión."
+            ),
+            "error"
+        );
+
+        return;
+
+    }
+
+    costosTienda = {
+
+        costoImpresion:
+            Number(
+                data.costo_impresion
+            ) || 0,
+
+        multiplicadorVenta:
+            Number(
+                data.multiplicador_venta
+            ) || 0
+
+    };
+
+    cargarValoresConfiguracion();
+
+}
+
+
+async function guardarCostosTienda(
+    costos
+) {
+
+    const {
+        error
+    } =
+        await supabaseClient
+            .from(
+                "configuracion_privada"
+            )
+            .upsert({
+
+                id:
+                    1,
+
+                costo_impresion:
+                    costos.costoImpresion,
+
+                multiplicador_venta:
+                    costos.multiplicadorVenta,
+
+                actualizado_en:
+                    new Date()
+                        .toISOString()
+
+            });
+
+    if (error) {
+        throw error;
+    }
+
+    costosTienda =
+        costos;
+
+}
+
+
+// =====================================================
+// ESTADO DE LA TIENDA
+// =====================================================
+
+const botonSuspenderTienda =
+    document.querySelector(
+        "#suspender-tienda"
+    );
+
+const botonReactivarTienda =
+    document.querySelector(
+        "#reactivar-tienda"
+    );
+
+
+function mostrarEstadoTienda() {
+
+    const activa =
+        configuracion.tiendaActiva !== false;
+
+    document.querySelector(
+        "#estado-tienda-titulo"
+    ).textContent =
+        activa
+            ? "Tienda activa"
+            : "Tienda suspendida";
+
+    document.querySelector(
+        "#estado-tienda-descripcion"
+    ).textContent =
+        activa
+            ? "Tus clientes pueden ver el catálogo y hacer pedidos."
+            : "Tus clientes ven una pantalla de fuera de servicio. Tus modelos, precios y configuración siguen guardados.";
+
+    botonSuspenderTienda.classList.toggle(
+        "oculto",
+        !activa
+    );
+
+    botonReactivarTienda.classList.toggle(
+        "oculto",
+        activa
+    );
+
+    document.querySelector(
+        "#aviso-tienda-suspendida"
+    ).classList.toggle(
+        "oculto",
+        activa
+    );
+
+}
+
+
+async function cambiarEstadoTienda(
+    activa
+) {
+
+    if (
+        !activa &&
+        !confirm(
+            "¿Suspender la tienda? Tus clientes dejarán de ver el catálogo hasta que la reactives. No se borra nada."
+        )
+    ) {
+        return;
+    }
+
+    botonSuspenderTienda.disabled =
+        true;
+
+    botonReactivarTienda.disabled =
+        true;
+
+    try {
+
+        await actualizarEstadoTiendaSupabase(
+            activa
+        );
+
+        configuracion.tiendaActiva =
+            activa;
+
+        guardarConfiguracionLocal();
+
+        mostrarEstadoTienda();
+
+        mostrarToast(
+            activa
+                ? "La tienda está activa de nuevo."
+                : "La tienda quedó suspendida.",
+            "exito"
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Error cambiando el estado de la tienda:",
+            error
+        );
+
+        mostrarToast(
+            mensajeErrorGuardado(
+                error,
+                "No se pudo cambiar el estado de la tienda."
+            ),
+            "error"
+        );
+
+    } finally {
+
+        botonSuspenderTienda.disabled =
+            false;
+
+        botonReactivarTienda.disabled =
+            false;
+
+    }
+
+}
+
+
+botonSuspenderTienda.addEventListener(
+    "click",
+    () => cambiarEstadoTienda(false)
+);
+
+botonReactivarTienda.addEventListener(
+    "click",
+    () => cambiarEstadoTienda(true)
+);
+
+
+// =====================================================
+// ENLACE DEL MODELO (SOLO ADMINISTRADOR)
+// =====================================================
+
+// Devuelve el enlace listo para guardar, "" si está vacío
+// o null si no es un enlace web válido.
+
+function normalizarEnlace(
+    texto
+) {
+
+    const valor =
+        texto.trim();
+
+    if (!valor) {
+        return "";
+    }
+
+    try {
+
+        const url =
+            new URL(
+                /^[a-z][a-z0-9+.-]*:/i.test(valor)
+                    ? valor
+                    : `https://${valor}`
+            );
+
+        return (
+            ["http:", "https:"].includes(
+                url.protocol
+            ) &&
+            url.hostname.includes(".")
+        )
+            ? url.href
+            : null;
+
+    } catch {
+
+        return null;
+
+    }
+
+}
+
+
+async function cargarEnlacesModelos() {
+
+    const {
+        data,
+        error
+    } =
+        await supabaseClient
+            .from(
+                "producto_privado"
+            )
+            .select(
+                "producto_id, enlace_modelo"
+            );
+
+    if (error) {
+
+        console.error(
+            "Error cargando enlaces:",
+            error
+        );
+
+        return;
+
+    }
+
+    enlacesModelos =
+        Object.fromEntries(
+            data.map(
+                fila => [
+                    fila.producto_id,
+                    fila.enlace_modelo
+                ]
+            )
+        );
+
+}
+
+
+async function guardarEnlaceModelo(
+    productoSupabaseId,
+    enlace
+) {
+
+    if (
+        enlace ===
+        (enlacesModelos[productoSupabaseId] || "")
+    ) {
+        return;
+    }
+
+    const {
+        error
+    } =
+        await supabaseClient
+            .from(
+                "producto_privado"
+            )
+            .upsert({
+
+                producto_id:
+                    productoSupabaseId,
+
+                enlace_modelo:
+                    enlace,
+
+                actualizado_en:
+                    new Date()
+                        .toISOString()
+
+            });
+
+    if (error) {
+        throw error;
+    }
+
+    enlacesModelos[productoSupabaseId] =
+        enlace;
 
 }
 
@@ -1651,6 +2082,43 @@ function mostrarModelos() {
                     }
                 );
 
+            const enlace =
+                enlacesModelos[
+                    producto.supabaseId
+                ];
+
+            if (enlace) {
+
+                const boton =
+                    document.createElement(
+                        "a"
+                    );
+
+                boton.className =
+                    "boton-secundario boton-enlace";
+
+                boton.href =
+                    enlace;
+
+                boton.target =
+                    "_blank";
+
+                boton.rel =
+                    "noopener noreferrer";
+
+                boton.textContent =
+                    "Enlace ↗";
+
+                tarjeta
+                    .querySelector(
+                        ".modelo-admin-acciones"
+                    )
+                    .appendChild(
+                        boton
+                    );
+
+            }
+
             listaModelos.appendChild(
                 tarjeta
             );
@@ -1814,14 +2282,17 @@ function editarModelo(
             ]
             : [];
 
-    coloresEditor =
-        Array.isArray(
-            producto.coloresExtra
-        )
-            ? [
-                ...producto.coloresExtra
-            ]
-            : [];
+    bloquesMayoreo =
+        normalizarPreciosMayoreo(
+            producto.preciosMayoreo
+        );
+
+    document.querySelector(
+        "#enlace-modelo"
+    ).value =
+        enlacesModelos[
+            producto.supabaseId
+        ] || "";
 
     actualizarBotonPersonalizable();
 
@@ -1829,7 +2300,9 @@ function editarModelo(
 
     mostrarImagenesEditor();
 
-    mostrarColoresEditor();
+    actualizarCalculoVenta();
+
+    mostrarMayoreoEditor();
 
     editor.classList.remove(
         "oculto"
@@ -1932,18 +2405,19 @@ function limpiarFormulario() {
     imagenesEditor =
         [];
 
-    coloresEditor =
+    bloquesMayoreo =
         [];
 
     actualizarBotonPersonalizable();
 
     mostrarImagenesEditor();
 
-    mostrarColoresEditor();
 
     actualizarMedidas();
 
-    actualizarPreciosPorPeso();
+    actualizarCalculoVenta();
+
+    mostrarMayoreoEditor();
 
 }
 
@@ -2331,94 +2805,144 @@ document
 
 
 // =====================================================
-// PRECIO POR GRAMO
+// PRECIO DE VENTA ESTIMADO (SOLO ADMINISTRADOR)
+// Es informativo: nunca se guarda ni se muestra en la tienda.
 // =====================================================
 
-function obtenerPrecioPorGramo() {
+const TAMANOS_ADMIN = [
+    {
+        id: "pequeno",
+        nombre: "Pequeño",
+        porcentaje: "50"
+    },
+    {
+        id: "mediano",
+        nombre: "Mediano",
+        porcentaje: "100"
+    },
+    {
+        id: "grande",
+        nombre: "Grande",
+        porcentaje: "150"
+    }
+];
 
-    return Math.max(
-        0,
+
+function formatoDinero(
+    valor
+) {
+
+    return `$${Number(valor).toLocaleString(
+        "es-MX",
+        {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }
+    )}`;
+
+}
+
+
+function leerNumero(
+    selector
+) {
+
+    return (
         Number(
-            configuracion
-                .precioPorGramo
+            document.querySelector(
+                selector
+            )?.value
         ) || 0
     );
 
 }
 
 
-function calcularPrecioPorPeso(
-    peso
-) {
+function actualizarCalculoVenta() {
 
-    const gramos =
-        Number(
-            peso
-        ) || 0;
+    const referencia =
+        document.querySelector(
+            "#calculo-venta-referencia"
+        );
 
-    return (
-        gramos *
-        obtenerPrecioPorGramo()
-    );
+    const contenedor =
+        document.querySelector(
+            "#calculo-venta-tamanos"
+        );
 
-}
+    contenedor.innerHTML =
+        "";
 
+    if (!costosTienda) {
 
-function actualizarPreciosPorPeso() {
+        referencia.textContent =
+            "No se pudo cargar el costo de impresión.";
 
-    // Esto ya NO escribe el precio por el usuario: solo deja
-    // un "placeholder" (texto guía) con el precio sugerido
-    // según el peso y el precio por gramo de la tienda.
-    // El precio real que se guarda es el que el admin escriba
-    // a mano en el campo.
+        return;
 
-    const relaciones = [
+    }
 
-        [
-            "#peso-50",
-            "#precio-50"
-        ],
+    const {
+        costoImpresion,
+        multiplicadorVenta
+    } = costosTienda;
 
-        [
-            "#peso-100",
-            "#precio-100"
-        ],
+    referencia.textContent =
+        `Costo de impresión: $${costoImpresion} por gramo. Multiplicador: ×${multiplicadorVenta}. Se cambian en Valores de tienda.`;
 
-        [
-            "#peso-150",
-            "#precio-150"
-        ]
-
-    ];
-
-    relaciones.forEach(
-        (
-            [pesoSelector, precioSelector]
-        ) => {
+    TAMANOS_ADMIN.forEach(
+        tamano => {
 
             const peso =
-                document.querySelector(
-                    pesoSelector
+                leerNumero(
+                    `#peso-${tamano.porcentaje}`
                 );
+
+            const costo =
+                peso *
+                costoImpresion;
+
+            const estimado =
+                costo *
+                multiplicadorVenta;
+
+            const tarjeta =
+                document.createElement(
+                    "div"
+                );
+
+            tarjeta.innerHTML =
+                peso > 0
+                    ? `
+                        <span>${tamano.nombre}</span>
+                        <strong>${formatoDinero(estimado)}</strong>
+                        <small>
+                            Costo ${formatoDinero(costo)} × ${multiplicadorVenta}
+                        </small>
+                    `
+                    : `
+                        <span>${tamano.nombre}</span>
+                        <strong>-</strong>
+                        <small>
+                            Escribe el peso
+                        </small>
+                    `;
+
+            contenedor.appendChild(
+                tarjeta
+            );
 
             const precio =
                 document.querySelector(
-                    precioSelector
+                    `#precio-${tamano.porcentaje}`
                 );
 
-            if (
-                !peso ||
-                !precio
-            ) {
+            if (precio) {
 
-                return;
+                precio.placeholder =
+                    estimado.toFixed(2);
 
             }
-
-            precio.placeholder =
-                calcularPrecioPorPeso(
-                    peso.value
-                ).toFixed(2);
 
         }
     );
@@ -2435,11 +2959,464 @@ document
 
             input.addEventListener(
                 "input",
-                actualizarPreciosPorPeso
+                actualizarCalculoVenta
             );
 
         }
     );
+
+
+// =====================================================
+// PRECIOS DE MAYOREO
+// El precio normal cubre desde 1 pieza hasta el primer
+// bloque. Cada bloque termina donde empieza el siguiente.
+// =====================================================
+
+// "Mediano" siempre está a la venta. Los otros tamaños solo
+// si tienen precio, igual que en la tienda pública.
+
+function obtenerTamanosConPrecio() {
+
+    return TAMANOS_ADMIN.filter(
+        tamano =>
+            tamano.id === "mediano" ||
+            leerNumero(
+                `#precio-${tamano.porcentaje}`
+            ) > 0
+    );
+
+}
+
+
+function textoRango(
+    desde,
+    hasta
+) {
+
+    if (!hasta) {
+        return `${desde} o más piezas`;
+    }
+
+    if (hasta === desde) {
+
+        return desde === 1
+            ? "1 pieza"
+            : `${desde} piezas`;
+
+    }
+
+    return `${desde}-${hasta} piezas`;
+
+}
+
+
+// Actualiza los textos sin volver a crear los campos, para
+// no perder el cursor mientras se escribe.
+
+function actualizarRangosMayoreo() {
+
+    const inicios =
+        bloquesMayoreo
+            .map(
+                bloque =>
+                    bloque.desde
+            )
+            .filter(
+                desde =>
+                    desde >= 2
+            )
+            .sort(
+                (a, b) =>
+                    a - b
+            );
+
+    const calcularRango =
+        desde => {
+
+            const siguiente =
+                inicios.find(
+                    inicio =>
+                        inicio > desde
+                );
+
+            return textoRango(
+                desde,
+                siguiente
+                    ? siguiente - 1
+                    : null
+            );
+
+        };
+
+    document
+        .querySelectorAll(
+            "#mayoreo-editor [data-rango]"
+        )
+        .forEach(
+            elemento => {
+
+                const indice =
+                    elemento.dataset.rango;
+
+                const desde =
+                    indice === "base"
+                        ? 1
+                        : bloquesMayoreo[indice].desde;
+
+                elemento.textContent =
+                    indice === "base" ||
+                    desde >= 2
+                        ? calcularRango(
+                            desde
+                        )
+                        : "Escribe la cantidad";
+
+            }
+        );
+
+    document
+        .querySelectorAll(
+            "#mayoreo-editor [data-precio-base]"
+        )
+        .forEach(
+            elemento => {
+
+                elemento.textContent =
+                    formatoDinero(
+                        leerNumero(
+                            `#precio-${elemento.dataset.precioBase}`
+                        )
+                    );
+
+            }
+        );
+
+}
+
+
+function mostrarMayoreoEditor() {
+
+    const contenedor =
+        document.querySelector(
+            "#mayoreo-editor"
+        );
+
+    contenedor.innerHTML =
+        "";
+
+    if (!bloquesMayoreo.length) {
+
+        contenedor.innerHTML = `
+            <span class="ayuda">
+                Sin precios de mayoreo. Se usa el precio normal en cualquier cantidad.
+            </span>
+        `;
+
+        return;
+
+    }
+
+    const tamanos =
+        obtenerTamanosConPrecio();
+
+    const unico =
+        tamanos.length === 1;
+
+    contenedor.innerHTML = `
+        <div class="mayoreo-fila mayoreo-base">
+            <div class="mayoreo-rango">
+                <strong data-rango="base"></strong>
+                <small>Precio normal</small>
+            </div>
+            <div class="mayoreo-precios">
+                ${
+                    tamanos.map(
+                        tamano => `
+                            <div>
+                                <label>${unico ? "Precio por pieza" : tamano.nombre}</label>
+                                <strong data-precio-base="${tamano.porcentaje}"></strong>
+                            </div>
+                        `
+                    ).join("")
+                }
+            </div>
+        </div>
+    `;
+
+    bloquesMayoreo.forEach(
+        (
+            bloque,
+            indice
+        ) => {
+
+            const fila =
+                document.createElement(
+                    "div"
+                );
+
+            fila.className =
+                "mayoreo-fila";
+
+            fila.innerHTML = `
+                <div class="mayoreo-rango">
+                    <label>
+                        Desde
+                        <input
+                            type="number"
+                            min="2"
+                            step="1"
+                            value="${bloque.desde || ""}"
+                            data-campo="desde"
+                        >
+                    </label>
+                    <small data-rango="${indice}"></small>
+                </div>
+                <div class="mayoreo-precios">
+                    ${
+                        tamanos.map(
+                            tamano => `
+                                <label>
+                                    ${unico ? "Precio por pieza" : tamano.nombre}
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        step="any"
+                                        placeholder="0.00"
+                                        value="${bloque.precios[tamano.id] || ""}"
+                                        data-campo="${tamano.id}"
+                                    >
+                                </label>
+                            `
+                        ).join("")
+                    }
+                </div>
+                <button
+                    type="button"
+                    class="mayoreo-eliminar"
+                    aria-label="Eliminar bloque"
+                    title="Eliminar bloque"
+                >
+                    ×
+                </button>
+            `;
+
+            fila
+                .querySelectorAll(
+                    "input"
+                )
+                .forEach(
+                    input => {
+
+                        input.addEventListener(
+                            "input",
+                            () => {
+
+                                const valor =
+                                    Number(
+                                        input.value
+                                    ) || 0;
+
+                                if (
+                                    input.dataset.campo ===
+                                    "desde"
+                                ) {
+
+                                    bloque.desde =
+                                        valor;
+
+                                    actualizarRangosMayoreo();
+
+                                } else {
+
+                                    bloque.precios[
+                                        input.dataset.campo
+                                    ] =
+                                        valor;
+
+                                }
+
+                            }
+                        );
+
+                    }
+                );
+
+            fila
+                .querySelector(
+                    ".mayoreo-eliminar"
+                )
+                .addEventListener(
+                    "click",
+                    () => {
+
+                        bloquesMayoreo.splice(
+                            indice,
+                            1
+                        );
+
+                        mostrarMayoreoEditor();
+
+                    }
+                );
+
+            contenedor.appendChild(
+                fila
+            );
+
+        }
+    );
+
+    actualizarRangosMayoreo();
+
+}
+
+
+document
+    .querySelector(
+        "#agregar-bloque-mayoreo"
+    )
+    .addEventListener(
+        "click",
+        () => {
+
+            const ultimo =
+                Math.max(
+                    0,
+                    ...bloquesMayoreo.map(
+                        bloque =>
+                            bloque.desde
+                    )
+                );
+
+            bloquesMayoreo.push({
+
+                desde:
+                    ultimo
+                        ? ultimo + 5
+                        : 5,
+
+                precios: {
+                    pequeno: 0,
+                    mediano: 0,
+                    grande: 0
+                }
+
+            });
+
+            mostrarMayoreoEditor();
+
+        }
+    );
+
+
+document
+    .querySelectorAll(
+        "#precio-50, #precio-100, #precio-150"
+    )
+    .forEach(
+        input => {
+
+            input.addEventListener(
+                "input",
+                mostrarMayoreoEditor
+            );
+
+        }
+    );
+
+
+// Devuelve el mensaje de error, o "" si todo está bien.
+
+function validarBloquesMayoreo() {
+
+    const tamanos =
+        obtenerTamanosConPrecio();
+
+    const cantidades =
+        bloquesMayoreo.map(
+            bloque =>
+                bloque.desde
+        );
+
+    if (
+        cantidades.some(
+            desde =>
+                !Number.isInteger(desde) ||
+                desde < 2
+        )
+    ) {
+        return "Cada bloque de mayoreo debe empezar en 2 piezas o más.";
+    }
+
+    if (
+        new Set(cantidades).size !==
+        cantidades.length
+    ) {
+        return "Hay dos bloques de mayoreo con la misma cantidad.";
+    }
+
+    if (
+        bloquesMayoreo.some(
+            bloque =>
+                !tamanos.some(
+                    tamano =>
+                        bloque.precios[tamano.id] > 0
+                )
+        )
+    ) {
+        return "Escribe el precio por pieza en cada bloque de mayoreo.";
+    }
+
+    if (
+        bloquesMayoreo.length &&
+        tamanos.some(
+            tamano =>
+                leerNumero(
+                    `#precio-${tamano.porcentaje}`
+                ) <= 0
+        )
+    ) {
+        return "Escribe el precio normal del modelo antes de usar mayoreo.";
+    }
+
+    return "";
+
+}
+
+
+// Quita los precios de tamaños que ya no están a la venta.
+
+function obtenerBloquesParaGuardar() {
+
+    const activos =
+        obtenerTamanosConPrecio()
+            .map(
+                tamano =>
+                    tamano.id
+            );
+
+    return normalizarPreciosMayoreo(
+        bloquesMayoreo.map(
+            bloque => ({
+
+                desde:
+                    bloque.desde,
+
+                precios:
+                    Object.fromEntries(
+                        activos.map(
+                            id => [
+                                id,
+                                bloque.precios[id]
+                            ]
+                        )
+                    )
+
+            })
+        )
+    );
+
+}
 
 
 // =====================================================
@@ -2571,6 +3548,38 @@ formularioModelo.addEventListener(
 
         }
 
+        const enlaceModelo =
+            normalizarEnlace(
+                document.querySelector(
+                    "#enlace-modelo"
+                ).value
+            );
+
+        if (enlaceModelo === null) {
+
+            mostrarToast(
+                "El enlace del modelo no es válido.",
+                "advertencia"
+            );
+
+            return;
+
+        }
+
+        const errorMayoreo =
+            validarBloquesMayoreo();
+
+        if (errorMayoreo) {
+
+            mostrarToast(
+                errorMayoreo,
+                "advertencia"
+            );
+
+            return;
+
+        }
+
         const idLocal =
             productoEditando ||
             `modelo-${Date.now()}`;
@@ -2681,10 +3690,8 @@ formularioModelo.addEventListener(
                     ...imagenesEditor
                 ],
 
-            coloresExtra:
-                [
-                    ...coloresEditor
-                ],
+            preciosMayoreo:
+                obtenerBloquesParaGuardar(),
 
             activo:
                 productoAnterior.activo !== false
@@ -2722,9 +3729,12 @@ formularioModelo.addEventListener(
                 producto
             );
 
-            await guardarColoresProductoSupabase(
+            await guardarEnlaceModelo(
+
                 producto.supabaseId,
-                producto.coloresExtra
+
+                enlaceModelo
+
             );
 
             await guardarCategoriasProductoSupabase(
@@ -2760,7 +3770,10 @@ formularioModelo.addEventListener(
             );
 
             mostrarToast(
-            "No se pudo guardar el modelo en Supabase.",
+            mensajeErrorGuardado(
+                error,
+                "No se pudo guardar el modelo en Supabase."
+            ),
             "error"
         );
 
@@ -2906,115 +3919,6 @@ async function guardarTamanosEnSupabaseAdmin(
     ) {
 
         throw error;
-
-    }
-
-}
-
-
-// =====================================================
-// COLORES EXCLUSIVOS DEL PRODUCTO
-// =====================================================
-
-async function guardarColoresProductoSupabase(
-    productoId,
-    colores
-) {
-
-    await supabaseClient
-        .from(
-            "producto_colores"
-        )
-        .delete()
-        .eq(
-            "producto_id",
-            productoId
-        );
-
-    if (
-        !Array.isArray(
-            colores
-        ) ||
-        !colores.length
-    ) {
-
-        return;
-
-    }
-
-    for (
-        const color of colores
-    ) {
-
-        let colorId =
-            color.supabaseId ||
-            null;
-
-        if (!colorId) {
-
-            const {
-                data,
-                error
-            } =
-                await supabaseClient
-                    .from(
-                        "colores"
-                    )
-                    .insert({
-
-                        nombre:
-                            color.nombre,
-
-                        codigo:
-                            color.codigo,
-
-                        es_universal:
-                            false,
-
-                        activo:
-                            true
-
-                    })
-                    .select()
-                    .single();
-
-            if (
-                error
-            ) {
-
-                throw error;
-
-            }
-
-            colorId =
-                data.id;
-
-        }
-
-        const {
-            error
-        } =
-            await supabaseClient
-                .from(
-                    "producto_colores"
-                )
-                .insert({
-
-                    producto_id:
-                        productoId,
-
-                    color_id:
-                        colorId
-
-                });
-
-        if (
-            error
-        ) {
-
-            throw error;
-
-        }
 
     }
 
@@ -3593,299 +4497,6 @@ function mostrarColoresUniversales(
 
 
 // =====================================================
-// PALETA
-// =====================================================
-
-async function cargarPaletaDesdeSupabase() {
-
-    const {
-        data,
-        error
-    } =
-        await supabaseClient
-            .from(
-                "colores"
-            )
-            .select("*")
-            .order(
-                "nombre"
-            );
-
-    if (
-        error
-    ) {
-
-        throw error;
-
-    }
-
-    return data || [];
-
-}
-
-
-async function abrirPaleta(
-    callback
-) {
-
-    accionColor =
-        callback;
-
-    paleta.innerHTML =
-        "";
-
-    try {
-
-        const colores =
-            await cargarPaletaDesdeSupabase();
-
-        colores.forEach(
-            color => {
-
-                const boton =
-                    document.createElement(
-                        "button"
-                    );
-
-                boton.type =
-                    "button";
-
-                boton.className =
-                    "paleta-color";
-
-                boton.style.backgroundColor =
-                    color.codigo;
-
-                boton.title =
-                    color.nombre;
-
-                boton.addEventListener(
-                    "click",
-                    () => {
-
-                        accionColor({
-
-                            id:
-                                color.id,
-
-                            nombre:
-                                color.nombre,
-
-                            codigo:
-                                color.codigo,
-
-                            activo:
-                                color.activo,
-
-                            supabaseId:
-                                color.id
-
-                        });
-
-                        cerrarModal();
-
-                    }
-                );
-
-                paleta.appendChild(
-                    boton
-                );
-
-            }
-        );
-
-        modalColor.classList.remove(
-            "oculto"
-        );
-
-    } catch (error) {
-
-        console.error(
-            "Error cargando paleta:",
-            error
-        );
-
-        mostrarToast(
-            "No se pudieron cargar los colores.",
-            "error"
-        );
-
-    }
-
-}
-
-
-function cerrarModal() {
-
-    if (modalColor) {
-
-        modalColor.classList.add(
-            "oculto"
-        );
-
-    }
-
-}
-
-
-const cerrarModalColor =
-    document.querySelector(
-        "#cerrar-modal"
-    );
-
-if (cerrarModalColor) {
-
-    cerrarModalColor.addEventListener(
-        "click",
-        cerrarModal
-    );
-
-}
-
-
-// =====================================================
-// COLORES EXCLUSIVOS
-// =====================================================
-
-function mostrarColoresEditor() {
-
-    const contenedor =
-        document.querySelector(
-            "#colores-editor"
-        );
-
-    if (!contenedor) {
-
-        return;
-
-    }
-
-    contenedor.innerHTML =
-        "";
-
-    if (!coloresEditor.length) {
-
-        contenedor.innerHTML = `
-
-            <span class="ayuda">
-
-                No hay colores exclusivos
-                para este modelo.
-
-            </span>
-
-        `;
-
-        return;
-
-    }
-
-    coloresEditor.forEach(
-        (
-            color,
-            indice
-        ) => {
-
-            const elemento =
-                document.createElement(
-                    "div"
-                );
-
-            elemento.className =
-                "color-editor";
-
-            elemento.innerHTML = `
-
-                <span
-                    class="color-preview"
-                    style="background:${color.codigo}"
-                ></span>
-
-                <span class="color-nombre">
-                    ${color.nombre}
-                </span>
-
-                <span class="color-tipo">
-                    Exclusivo
-                </span>
-
-                <button
-                    type="button"
-                    class="eliminar-color"
-                >
-                    ×
-                </button>
-
-            `;
-
-            elemento
-                .querySelector(
-                    ".eliminar-color"
-                )
-                .addEventListener(
-                    "click",
-                    () => {
-
-                        coloresEditor.splice(
-                            indice,
-                            1
-                        );
-
-                        mostrarColoresEditor();
-
-                    }
-                );
-
-            contenedor.appendChild(
-                elemento
-            );
-
-        }
-    );
-
-}
-
-
-const agregarColor =
-    document.querySelector(
-        "#agregar-color"
-    );
-
-if (agregarColor) {
-
-    agregarColor.addEventListener(
-        "click",
-        () => {
-
-            abrirPaleta(
-                color => {
-
-                    if (
-                        !coloresEditor.some(
-                            item =>
-                                item.supabaseId ===
-                                color.supabaseId
-                        )
-                    ) {
-
-                        coloresEditor.push(
-                            color
-                        );
-
-                    }
-
-                    mostrarColoresEditor();
-
-                }
-            );
-
-        }
-    );
-
-}
-
-
-// =====================================================
 // COLOR UNIVERSAL
 // =====================================================
 
@@ -3971,152 +4582,6 @@ if (agregarColorUniversal) {
             "Color añadido correctamente.",
             "exito"
         );
-
-            } catch (error) {
-
-                console.error(
-                    "Error creando color:",
-                    error
-                );
-
-                mostrarToast(
-            "No se pudo crear el color.",
-            "error"
-        );
-
-            }
-
-        }
-    );
-
-}
-
-
-// =====================================================
-// COLOR PERSONALIZADO DESDE MODAL
-// =====================================================
-
-const crearColor =
-    document.querySelector(
-        "#crear-color"
-    );
-
-if (crearColor) {
-
-    crearColor.addEventListener(
-        "click",
-        async () => {
-
-            const nombre =
-                document.querySelector(
-                    "#nuevo-color-nombre"
-                )
-                .value
-                .trim();
-
-            const codigo =
-                document.querySelector(
-                    "#nuevo-color-hex"
-                )
-                .value
-                .trim();
-
-            if (!nombre) {
-
-                mostrarToast(
-            "Escribe el nombre del color.",
-            "advertencia"
-        );
-
-                return;
-
-            }
-
-            if (
-                !/^#[0-9a-fA-F]{6}$/.test(
-                    codigo
-                )
-            ) {
-
-                mostrarToast(
-            "El código HEX debe tener el formato #000000.",
-            "advertencia"
-        );
-
-                return;
-
-            }
-
-            try {
-
-                const {
-                    data,
-                    error
-                } =
-                    await supabaseClient
-                        .from(
-                            "colores"
-                        )
-                        .insert({
-
-                            nombre,
-
-                            codigo,
-
-                            es_universal:
-                                false,
-
-                            activo:
-                                true
-
-                        })
-                        .select()
-                        .single();
-
-                if (
-                    error
-                ) {
-
-                    throw error;
-
-                }
-
-                if (
-                    accionColor
-                ) {
-
-                    accionColor({
-
-                        id:
-                            data.id,
-
-                        supabaseId:
-                            data.id,
-
-                        nombre:
-                            data.nombre,
-
-                        codigo:
-                            data.codigo,
-
-                        activo:
-                            true
-
-                    });
-
-                }
-
-                document.querySelector(
-                    "#nuevo-color-nombre"
-                ).value =
-                    "";
-
-                document.querySelector(
-                    "#nuevo-color-hex"
-                ).value =
-                    "";
-
-                cerrarModal();
 
             } catch (error) {
 
@@ -4401,6 +4866,11 @@ async function iniciarAdmin() {
 
     await cargarConfiguracionDesdeSupabase();
 
+    await Promise.all([
+        cargarCostosTienda(),
+        cargarEnlacesModelos()
+    ]);
+
     await cargarCategoriasAdmin();
 
     await cargarProductosAdmin();
@@ -4411,7 +4881,9 @@ async function iniciarAdmin() {
 
     actualizarMedidas();
 
-    actualizarPreciosPorPeso();
+    actualizarCalculoVenta();
+
+    mostrarMayoreoEditor();
 
 }
 

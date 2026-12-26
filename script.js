@@ -29,8 +29,8 @@ const CONFIG_DEFAULT = {
 
     },
 
-    precioPorGramo:
-        0.80
+    tiendaActiva:
+        true
 
 };
 
@@ -283,6 +283,11 @@ function formatoPrecio(
     return valor.toLocaleString(
         "es-MX",
         {
+            minimumFractionDigits:
+                Number.isInteger(valor)
+                    ? 0
+                    : 2,
+
             maximumFractionDigits:
                 2
         }
@@ -364,6 +369,9 @@ function cargarConfiguracionLocal() {
             JSON.parse(
                 guardada
             );
+
+        // Dato antiguo que ya no es público.
+        delete datos.precioPorGramo;
 
         return {
 
@@ -515,6 +523,8 @@ async function cargarConfiguracionPublica() {
                 )
             );
 
+            aplicarEstadoTienda();
+
         }
 
         return true;
@@ -637,12 +647,10 @@ function convertirProductoPublico(
             : [];
 
 
-    resultado.coloresExtra =
-        Array.isArray(
-            resultado.coloresExtra
-        )
-            ? resultado.coloresExtra
-            : [];
+    resultado.preciosMayoreo =
+        normalizarPreciosMayoreo(
+            resultado.preciosMayoreo
+        );
 
 
     return resultado;
@@ -1201,76 +1209,19 @@ function obtenerProductosVisibles() {
 
 
 // =====================================================
-// COLORES DEL PRODUCTO
+// COLORES DISPONIBLES
 // =====================================================
 
-function obtenerColoresModelo(
-    producto
-) {
+function obtenerColoresDisponibles() {
 
-    const universales =
-        (
-            configuracion
-                .coloresUniversales ||
-            []
-        )
-        .filter(
-            color =>
-                color.activo !== false
-        );
-
-
-    const extras =
-        (
-            producto
-                ?.coloresExtra ||
-            []
-        )
-        .filter(
-            color =>
-                color.activo !== false
-        );
-
-
-    const todos =
-        [
-            ...universales,
-            ...extras
-        ];
-
-
-    const utilizados =
-        new Set();
-
-
-    return todos.filter(
-        color => {
-
-            const clave =
-                color.id ||
-                color.codigo ||
-                color.nombre;
-
-
-            if (
-                utilizados.has(
-                    clave
-                )
-            ) {
-
-                return false;
-
-            }
-
-
-            utilizados.add(
-                clave
-            );
-
-
-            return true;
-
-        }
+    return (
+        configuracion
+            .coloresUniversales ||
+        []
+    )
+    .filter(
+        color =>
+            color.activo !== false
     );
 
 }
@@ -1279,6 +1230,245 @@ function obtenerColoresModelo(
 // =====================================================
 // MOSTRAR PRODUCTOS
 // =====================================================
+
+// Lista de precios por cantidad de un tamaño:
+// [{ desde: 1, hasta: 4, precio: 100 }, { desde: 5, hasta: null, precio: 85 }]
+
+function obtenerEscalas(
+    producto,
+    tamano
+) {
+
+    const escalas = [
+        {
+            desde:
+                1,
+            precio:
+                Number(
+                    producto
+                        ?.precios
+                        ?.[tamano]
+                ) || 0
+        },
+        ...(
+            producto
+                ?.preciosMayoreo ||
+            []
+        )
+        .map(
+            bloque => ({
+                desde:
+                    bloque.desde,
+                precio:
+                    bloque.precios[tamano]
+            })
+        )
+        .filter(
+            escala =>
+                escala.precio > 0
+        )
+    ];
+
+
+    return escalas.map(
+        (
+            escala,
+            indice
+        ) => ({
+            ...escala,
+            hasta:
+                escalas[indice + 1]
+                    ? escalas[indice + 1].desde - 1
+                    : null
+        })
+    );
+
+}
+
+
+function obtenerPrecioUnitario(
+    producto,
+    tamano,
+    cantidad
+) {
+
+    return obtenerEscalas(
+        producto,
+        tamano
+    )
+    .findLast(
+        escala =>
+            cantidad >=
+            escala.desde
+    )
+    ?.precio || 0;
+
+}
+
+
+// Etiqueta de la tarjeta del catálogo.
+
+function obtenerTextoMayoreo(
+    producto
+) {
+
+    const primero =
+        producto
+            ?.preciosMayoreo
+            ?.[0];
+
+    return primero
+        ? `
+            <span class="mayoreo-badge">
+                Mayoreo desde ${primero.desde} piezas
+            </span>
+        `
+        : "";
+
+}
+
+
+function mostrarMayoreo() {
+
+    const contenedor =
+        document.querySelector(
+            "#detalle-mayoreo"
+        );
+
+    const lista =
+        document.querySelector(
+            "#detalle-mayoreo-lista"
+        );
+
+    if (
+        !contenedor ||
+        !lista
+    ) {
+        return;
+    }
+
+
+    const escalas =
+        obtenerEscalas(
+            productoActual,
+            tamanoActual
+        );
+
+
+    contenedor.classList.toggle(
+        "oculto",
+        escalas.length < 2
+    );
+
+    lista.innerHTML =
+        "";
+
+
+    if (
+        escalas.length < 2
+    ) {
+        return;
+    }
+
+
+    escalas.forEach(
+        escala => {
+
+            const activa =
+                cantidadActual >= escala.desde &&
+                (
+                    !escala.hasta ||
+                    cantidadActual <= escala.hasta
+                );
+
+
+            const fila =
+                document.createElement(
+                    "button"
+                );
+
+            fila.type =
+                "button";
+
+            fila.className =
+                "mayoreo-escala";
+
+            fila.classList.toggle(
+                "activa",
+                activa
+            );
+
+            fila.setAttribute(
+                "aria-pressed",
+                String(
+                    activa
+                )
+            );
+
+
+            let rango =
+                `${escala.desde}-${escala.hasta} piezas`;
+
+            if (
+                !escala.hasta
+            ) {
+
+                rango =
+                    `${escala.desde} o más piezas`;
+
+            } else if (
+                escala.hasta ===
+                escala.desde
+            ) {
+
+                rango =
+                    escala.desde === 1
+                        ? "1 pieza"
+                        : `${escala.desde} piezas`;
+
+            }
+
+
+            fila.innerHTML = `
+                <span>
+                    ${rango}
+                </span>
+                <strong>
+                    $${formatoPrecio(escala.precio)} c/u
+                </strong>
+            `;
+
+
+            // Al tocar un rango se selecciona su cantidad mínima.
+
+            fila.addEventListener(
+                "click",
+                () => {
+
+                    if (
+                        activa
+                    ) {
+                        return;
+                    }
+
+                    cantidadActual =
+                        escala.desde;
+
+                    actualizarCantidad();
+
+                }
+            );
+
+
+            lista.appendChild(
+                fila
+            );
+
+        }
+    );
+
+}
+
 
 function obtenerPrecioDesde(
     producto
@@ -1332,6 +1522,19 @@ function mostrarProductos() {
     if (
         !productosContainer
     ) {
+
+        return;
+
+    }
+
+
+    if (
+        configuracion.tiendaActiva ===
+        false
+    ) {
+
+        productosContainer.innerHTML =
+            "";
 
         return;
 
@@ -1529,13 +1732,16 @@ function mostrarProductos() {
                                 <span class="personalizable-badge">
 
                                     ✦ Modelo Personalizable
-
                                 </span>
-
                             `
-
                             : ""
+                    }
 
+
+                    ${
+                        obtenerTextoMayoreo(
+                            producto
+                        )
                     }
 
 
@@ -1690,9 +1896,7 @@ function mostrarProducto(
 
 
     const colores =
-        obtenerColoresModelo(
-            producto
-        );
+        obtenerColoresDisponibles();
 
 
     colorActual =
@@ -2033,24 +2237,6 @@ function actualizarProducto() {
         );
 
 
-    precioActual =
-        Number(
-            productoActual
-                ?.precios
-                ?.[tamanoActual]
-        ) || 0;
-
-
-    if (
-        detallePrecio
-    ) {
-
-        detallePrecio.textContent =
-            `$${formatoPrecio(
-                precioActual
-            )} MXN`;
-
-    }
 
 
     if (
@@ -2091,9 +2277,7 @@ function mostrarColores() {
 
 
     const colores =
-        obtenerColoresModelo(
-            productoActual
-        );
+        obtenerColoresDisponibles();
 
 
     if (
@@ -2567,6 +2751,29 @@ function actualizarCantidad() {
     }
 
 
+    precioActual =
+        obtenerPrecioUnitario(
+            productoActual,
+            tamanoActual,
+            cantidadActual
+        );
+
+
+    if (
+        detallePrecio
+    ) {
+
+        detallePrecio.textContent =
+            `$${formatoPrecio(
+                precioActual
+            )} MXN`;
+
+    }
+
+
+    mostrarMayoreo();
+
+
     const subtotal =
         precioActual *
         cantidadActual;
@@ -2684,6 +2891,7 @@ if (
                 `Tamaño: ${tamano}\n` +
                 `Color: ${color}\n` +
                 `Cantidad: ${cantidad}\n` +
+                `Precio por pieza: $${formatoPrecio(precioActual)} MXN\n` +
                 `Subtotal aproximado: $${formatoPrecio(subtotal)} MXN\n` +
                 `Envío: A cotizar\n\n` +
                 `¿Me podrían confirmar disponibilidad? Gracias.`;
@@ -3038,6 +3246,8 @@ window.addEventListener(
             configuracion =
                 cargarConfiguracionLocal();
 
+            aplicarEstadoTienda();
+
             mostrarProductos();
 
         }
@@ -3050,10 +3260,100 @@ window.addEventListener(
 // INICIAR
 // =====================================================
 
+// Muestra la tienda o la pantalla de fuera de servicio.
+
+function aplicarEstadoTienda() {
+
+    const suspendida =
+        configuracion.tiendaActiva ===
+        false;
+
+    const antes =
+        document.body.classList.contains(
+            "tienda-suspendida"
+        );
+
+    document.body.classList.toggle(
+        "tienda-suspendida",
+        suspendida
+    );
+
+    if (
+        suspendida &&
+        !antes
+    ) {
+
+        cerrarImagenAmpliada();
+
+        if (
+            productosContainer
+        ) {
+
+            productosContainer.innerHTML =
+                "";
+
+        }
+
+        window.scrollTo(
+            0,
+            0
+        );
+
+    }
+
+}
+
+
+// Detecta el cambio en páginas que ya estaban abiertas.
+
+async function comprobarEstadoTienda() {
+
+    if (
+        document.hidden
+    ) {
+        return;
+    }
+
+    const antes =
+        configuracion.tiendaActiva;
+
+    await cargarConfiguracionPublica();
+
+    if (
+        antes === false &&
+        configuracion.tiendaActiva !== false
+    ) {
+
+        await Promise.all([
+            cargarCategoriasPublicas(),
+            cargarProductosPublicos(),
+            cargarColoresPublicos()
+        ]);
+
+        mostrarProductos();
+
+    }
+
+}
+
+
+document.addEventListener(
+    "visibilitychange",
+    comprobarEstadoTienda
+);
+
+setInterval(
+    comprobarEstadoTienda,
+    60000
+);
+
+
 async function iniciarTienda() {
 
     configuracion =
         cargarConfiguracionLocal();
+
+    aplicarEstadoTienda();
 
 
     categorias =
@@ -3087,4 +3387,4 @@ async function iniciarTienda() {
 }
 
 
-iniciarTienda();
+iniciarTienda();

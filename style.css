@@ -864,6 +864,120 @@ select {
 
 
 /* =====================================================
+   PRECIOS POR CANTIDAD
+===================================================== */
+
+.mayoreo {
+    margin-bottom: 25px;
+}
+
+.mayoreo.oculto {
+    display: none;
+}
+
+.mayoreo h3 {
+    margin-bottom: 12px;
+    font-size: 15px;
+}
+
+.mayoreo-lista {
+    overflow: hidden;
+    border: 1px solid #e4e4e4;
+    border-radius: 12px;
+}
+
+.mayoreo-escala {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 16px;
+    border: none;
+    border-top: 1px solid #eeeeee;
+    background: white;
+    color: #171717;
+    font-family: inherit;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.mayoreo-escala:first-child {
+    border-top: none;
+}
+
+.mayoreo-escala:hover {
+    background: #f5f5f5;
+}
+
+.mayoreo-escala.activa {
+    background: #171717;
+    color: white;
+}
+
+.mayoreo-escala:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: -2px;
+}
+
+.mayoreo-badge {
+    display: inline-flex;
+    margin-bottom: 12px;
+    padding: 5px 10px;
+    border: 1px solid #e4e4e4;
+    border-radius: 999px;
+    background: #f5f5f5;
+    color: #171717;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+
+/* =====================================================
+   TIENDA SUSPENDIDA
+===================================================== */
+
+.aviso-suspension {
+    display: none;
+}
+
+.tienda-suspendida .aviso-suspension {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 70vh;
+    padding: 80px 7%;
+    text-align: center;
+}
+
+.aviso-suspension > div {
+    max-width: 640px;
+}
+
+.aviso-suspension h1 {
+    margin-bottom: 20px;
+    font-size: clamp(36px, 7vw, 60px);
+    line-height: 1.05;
+    letter-spacing: -2px;
+}
+
+.aviso-suspension p:not(.etiqueta) {
+    color: #555555;
+    font-size: 18px;
+    line-height: 1.6;
+}
+
+.tienda-suspendida .navbar nav,
+.tienda-suspendida #inicio,
+.tienda-suspendida #modelos,
+.tienda-suspendida #detalle-producto,
+.tienda-suspendida #servicio-cliente {
+    display: none !important;
+}
+
+
+/* =====================================================
    PRECIO
 ===================================================== */
 
@@ -1576,4 +1690,4 @@ footer .copyright {
         font-size: 9px;
     }
 
-}
+}

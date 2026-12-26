@@ -197,6 +197,17 @@
 
     <div class="admin-content">
 
+        <div
+            id="aviso-tienda-suspendida"
+            class="aviso-tienda-suspendida oculto"
+            role="status"
+        >
+            <strong>
+                La tienda está suspendida.
+            </strong>
+            Tus clientes ven la pantalla de fuera de servicio.
+        </div>
+
 
         <!-- =============================================
              ENCABEZADO
@@ -370,7 +381,35 @@
                                 id="descripcion"
                                 placeholder="Descripción del modelo..."
                                 required
+
                             ></textarea>
+
+                        </div>
+
+
+                        <div class="campo">
+
+                            <label for="enlace-modelo">
+                                Enlace del modelo
+                            </label>
+
+                            <input
+                                id="enlace-modelo"
+                                type="text"
+                                inputmode="url"
+                                maxlength="2000"
+                                autocomplete="off"
+                                placeholder="https://..."
+                            >
+
+                            <small>
+                                Enlace al modelo original o a su fuente. Solo tú lo ves, nunca aparece en la tienda.
+                            </small>
+
+                        </div>
+
+
+                        <div class="campo">
 
                             <div class="personalizable-control">
 
@@ -691,7 +730,7 @@
                         </h3>
 
                         <p class="ayuda">
-                            El peso y precio se introducen manualmente.
+                            Escribe el peso para ver el costo y el precio de venta estimado. El precio definitivo es el que tú pongas.
                         </p>
 
 
@@ -787,7 +826,7 @@
                                         id="precio-50"
                                         type="number"
                                         min="0"
-                                        step="1"
+                                        step="any"
                                     >
 
                                     <button
@@ -903,7 +942,7 @@
                                         id="precio-100"
                                         type="number"
                                         min="0"
-                                        step="1"
+                                        step="any"
                                     >
 
                                     <button
@@ -1019,7 +1058,7 @@
                                         id="precio-150"
                                         type="number"
                                         min="0"
-                                        step="1"
+                                        step="any"
                                     >
 
                                     <button
@@ -1047,6 +1086,35 @@
                         </div>
 
 
+                        <!-- CÁLCULO ADMINISTRATIVO -->
+
+                        <div class="calculo-venta">
+
+                            <div class="calculo-venta-titulo">
+
+                                <strong>
+                                    Precio de venta estimado
+                                </strong>
+
+                                <span>
+                                    🔒 Solo administrador
+                                </span>
+
+                            </div>
+
+                            <p
+                                id="calculo-venta-referencia"
+                                class="ayuda"
+                            ></p>
+
+                            <div
+                                id="calculo-venta-tamanos"
+                                class="calculo-venta-tamanos"
+                            ></div>
+
+                        </div>
+
+
                         <div class="campo precio-texto-campo">
 
                             <label for="precio-texto">
@@ -1068,6 +1136,42 @@
 
                     </div>
 
+
+
+                    <!-- PRECIOS DE MAYOREO -->
+
+                    <div class="seccion">
+
+                        <div class="seccion-titulo">
+
+                            <div>
+
+                                <h3>
+                                    Precios de mayoreo
+                                </h3>
+
+                                <p class="ayuda">
+                                    Opcional. Define cuánto cuesta cada pieza según la cantidad. La tienda aplica el precio automáticamente.
+                                </p>
+
+                            </div>
+
+                            <button
+                                id="agregar-bloque-mayoreo"
+                                type="button"
+                                class="boton-secundario"
+                            >
+                                + Agregar bloque
+                            </button>
+
+                        </div>
+
+                        <div
+                            id="mayoreo-editor"
+                            class="mayoreo-editor"
+                        ></div>
+
+                    </div>
 
 
                     <!-- IMÁGENES -->
@@ -1129,45 +1233,6 @@
                         <div
                             id="imagenes-editor"
                             class="imagenes-editor"
-                        ></div>
-
-                    </div>
-
-
-
-                    <!-- COLORES EXCLUSIVOS -->
-
-                    <div class="seccion">
-
-                        <div class="seccion-titulo">
-
-                            <div>
-
-                                <h3>
-                                    Colores exclusivos
-                                </h3>
-
-                                <p class="ayuda">
-                                    Puedes añadir colores exclusivos.
-                                </p>
-
-                            </div>
-
-
-                            <button
-                                id="agregar-color"
-                                type="button"
-                                class="boton-secundario"
-                            >
-                                + Añadir color
-                            </button>
-
-                        </div>
-
-
-                        <div
-                            id="colores-editor"
-                            class="colores-editor"
                         ></div>
 
                     </div>
@@ -1303,7 +1368,7 @@
 
                         <p class="ayuda">
                             Estos colores estarán disponibles
-                            para los productos que los utilicen.
+                            en todos los modelos de la tienda.
                         </p>
 
                     </div>
@@ -1344,6 +1409,48 @@
 
             <div class="seccion">
 
+                <div class="seccion-titulo estado-tienda">
+
+                    <div>
+
+                        <p class="etiqueta">
+                            ESTADO DE LA TIENDA
+                        </p>
+
+                        <h2 id="estado-tienda-titulo">
+                            Comprobando...
+                        </h2>
+
+                        <p
+                            id="estado-tienda-descripcion"
+                            class="ayuda"
+                        ></p>
+
+                    </div>
+
+                    <button
+                        id="suspender-tienda"
+                        type="button"
+                        class="boton-secundario boton-eliminar oculto"
+                    >
+                        Suspender tienda
+                    </button>
+
+                    <button
+                        id="reactivar-tienda"
+                        type="button"
+                        class="boton-principal oculto"
+                    >
+                        Reactivar tienda
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div class="seccion">
+
                 <div class="seccion-titulo">
 
                     <div>
@@ -1364,40 +1471,68 @@
 
                 </div>
 
-                <div class="campo valor-gramo">
+                <div class="valores-costo">
 
-    <label>
-        Precio por gramo
-    </label>
+                    <div class="campo valor-gramo">
+
+                        <label for="costo-impresion">
+                            Costo de impresión
+                        </label>
+
+                        <div class="precio-gramo-control">
+
+                            <span>
+                                $
+                            </span>
+
+                            <input
+                                id="costo-impresion"
+                                type="number"
+                                min="0"
+                                step="0.01"
+                            >
+
+                            <span>
+                                MXN / gramo
+                            </span>
+
+                        </div>
+
+                        <small>
+                            Lo que te cuesta imprimir cada gramo. Se multiplica por el peso de cada modelo.
+                        </small>
+
+                    </div>
 
 
-    <div class="precio-gramo-control">
+                    <div class="campo valor-gramo">
 
-        <span>
-            $
-        </span>
+                        <label for="multiplicador-venta">
+                            Multiplicador de precio de venta
+                        </label>
 
-        <input
-            id="precio-gramo"
-            type="number"
-            min="0"
-            step="0.01"
-            placeholder="0.80"
-        >
+                        <div class="precio-gramo-control">
 
-        <span>
-            MXN / gramo
-        </span>
+                            <span>
+                                ×
+                            </span>
 
-    </div>
+                            <input
+                                id="multiplicador-venta"
+                                type="number"
+                                min="0"
+                                step="0.1"
+                            >
 
+                        </div>
 
-    <small>
-        Se utilizará para calcular automáticamente el precio
-        aproximado de los modelos según su peso.
-    </small>
+                        <small>
+                            Costo de impresión × multiplicador = precio de venta estimado.
+                        </small>
 
-</div>
+                    </div>
+
+                </div>
 
 
                 <div class="limites-grid">
@@ -1680,102 +1815,6 @@
 
 </div>
 
-<!-- =====================================================
-     MODAL COLORES
-===================================================== -->
-
-<div
-    id="modal-color"
-    class="modal oculto"
->
-
-    <div class="modal-contenido">
-
-        <button
-            id="cerrar-modal"
-            type="button"
-            class="modal-cerrar"
-        >
-            ×
-        </button>
-
-
-        <p class="etiqueta">
-            COLORES
-        </p>
-
-
-        <h2>
-            Seleccionar color
-        </h2>
-
-
-        <p class="ayuda">
-            Elige un color básico o crea uno personalizado.
-        </p>
-
-
-        <div
-            id="paleta"
-            class="paleta"
-        ></div>
-
-
-        <div class="color-personalizado">
-
-            <h3>
-                Crear color personalizado
-            </h3>
-
-
-            <div class="grid-2">
-
-                <div class="campo">
-
-                    <label>
-                        Nombre
-                    </label>
-
-                    <input
-                        id="nuevo-color-nombre"
-                        type="text"
-                        placeholder="Azul cielo"
-                    >
-
-                </div>
-
-
-                <div class="campo">
-
-                    <label>
-                        Código HEX
-                    </label>
-
-                    <input
-                        id="nuevo-color-hex"
-                        type="text"
-                        placeholder="#87CEEB"
-                    >
-
-                </div>
-
-            </div>
-
-
-            <button
-                id="crear-color"
-                type="button"
-                class="boton-principal"
-            >
-                Crear color
-            </button>
-
-        </div>
-
-    </div>
-
-</div>
-
 <div id="admin-toast-contenedor"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1786,4 +1825,4 @@
 
 </body>
 
-</html>
+</html>
